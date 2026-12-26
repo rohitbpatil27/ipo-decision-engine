@@ -155,11 +155,17 @@ class DecisionEngine:
     @staticmethod
     def evaluate_hype(
         subscription: Optional[float] = None,
-        price: Optional[float] = None
+        price: Optional[float] = None,
+        qib_sub: Optional[float] = None,
+        nii_sub: Optional[float] = None,
+        retail_sub: Optional[float] = None
     ) -> HypeAnalysis:
         hype = HypeAnalysis()
         hype.price = price
         hype.subscription_times = subscription
+        hype.qib_sub = qib_sub
+        hype.nii_sub = nii_sub
+        hype.retail_sub = retail_sub
 
         if subscription is None or subscription <= 0:
             hype.hype_score = 0.0
@@ -366,7 +372,7 @@ class DecisionEngine:
         )
 
         allotment_chance = DecisionEngine.calculate_allotment_chance(
-            subscription_times=hype.subscription_times
+            subscription_times=hype.retail_sub if hype.retail_sub is not None else hype.subscription_times
         )
 
         top_3 = []
@@ -461,7 +467,7 @@ class DecisionEngine:
             ipo.top_3_reasons = ipo.decision.top_3_reasons
             status_str = ipo.status.value if hasattr(ipo.status, 'value') else str(ipo.status)
             chance = DecisionEngine.calculate_allotment_chance(
-                subscription_times=ipo.hype.subscription_times,
+                subscription_times=ipo.hype.retail_sub if ipo.hype.retail_sub is not None else ipo.hype.subscription_times,
                 open_date=ipo.open_date,
                 close_date=ipo.close_date,
                 status=status_str

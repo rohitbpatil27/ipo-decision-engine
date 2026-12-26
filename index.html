@@ -56,7 +56,7 @@
   <!-- Top Disclaimer Strip -->
   <div class="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-[11px] text-amber-900">
     <div class="max-w-5xl mx-auto flex items-center justify-between">
-      <span><strong>Educational Research Only:</strong> Not SEBI-registered investment advice. IPOs involve market risk. Data sourced from official DRHP disclosures and live exchange subscription tallies.</span>
+      <span><strong>Educational Research Only:</strong> Not SEBI-registered investment advice. IPOs involve market risk. Data sourced from official NSE India &amp; SEBI DRHP disclosures.</span>
       <span id="last-updated-text" aria-live="polite" class="text-amber-800/80 hidden sm:inline text-[10px]">Updated today</span>
     </div>
   </div>
@@ -123,7 +123,7 @@
     <!-- Simple Instructions -->
     <div class="flex items-center justify-between text-xs text-gray-500 pb-1">
       <span>Sorted by <strong>Date (closing soonest first)</strong>. Each IPO displays its <strong>Priority Rank (#1, #2...)</strong> for capital allocation.</span>
-      <span class="text-[11px] text-gray-400">Strictly DRHP fundamentals + Live Subscription</span>
+      <span class="text-[11px] text-gray-400">Strictly DRHP fundamentals + Live NSE Subscription</span>
     </div>
 
     <!-- Cards List Container -->
@@ -377,8 +377,13 @@
         const rank = ipo.priority_rank || (index + 1);
         const subTimes = ipo.hype?.subscription_times;
         const demandLevel = ipo.hype?.demand_level || 'Awaiting Bids';
+        const subBreakdown = [
+          ipo.hype?.qib_sub != null ? `QIB ${Number(ipo.hype.qib_sub).toFixed(1)}x` : null,
+          ipo.hype?.nii_sub != null ? `NII ${Number(ipo.hype.nii_sub).toFixed(1)}x` : null,
+          ipo.hype?.retail_sub != null ? `Retail ${Number(ipo.hype.retail_sub).toFixed(1)}x` : null
+        ].filter(Boolean).join(' · ');
         const subDisplay = (subTimes != null && subTimes > 0)
-          ? `${Number(subTimes).toFixed(2)}x (${escapeHtml(demandLevel)})`
+          ? `${Number(subTimes).toFixed(2)}x (${escapeHtml(demandLevel)})${subBreakdown ? ` <span class="font-normal text-gray-500">[${escapeHtml(subBreakdown)}]</span>` : ''}`
           : escapeHtml(demandLevel);
         const isAvoid = (ipo.decision.badge_color === 'red');
 

@@ -74,6 +74,9 @@ class FundamentalAnalysis(BaseModel):
 class HypeAnalysis(BaseModel):
     price: Optional[float] = None
     subscription_times: Optional[float] = None
+    qib_sub: Optional[float] = None
+    nii_sub: Optional[float] = None
+    retail_sub: Optional[float] = None
     hype_score: float = 0.0            # Max 100
     demand_level: str = "Awaiting Bids" # Frenzied, Very High, High, Moderate, Low, Weak, Awaiting Bids
 

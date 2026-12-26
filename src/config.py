@@ -29,13 +29,18 @@ else:
 FRONTEND_DIR = BASE_DIR / "frontend"
 
 # Scraper Endpoints & Headers
-INVESTORGAIN_API_URL = "https://webnodejs.investorgain.com/cloud/v2/report/data-read/331/1/9/2026/2026-27/0/all?search=&v=00-03"
+NSE_HOME_URL = "https://www.nseindia.com/market-data/all-upcoming-issues-ipo"
+NSE_CURRENT_ISSUES_URL = "https://www.nseindia.com/api/ipo-current-issue"
+NSE_UPCOMING_ISSUES_URL = "https://www.nseindia.com/api/all-upcoming-issues?category=ipo"
+NSE_PAST_ISSUES_URL = "https://www.nseindia.com/api/public-past-issues"
+NSE_IPO_DETAIL_URL = "https://www.nseindia.com/api/ipo-detail?symbol={symbol}"
 CHITTORGARH_BASE_URL = "https://www.chittorgarh.com"
 
 HTTP_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
-    "Referer": "https://www.investorgain.com/"
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.nseindia.com/market-data/all-upcoming-issues-ipo"
 }
 
 # Decision Engine Thresholds

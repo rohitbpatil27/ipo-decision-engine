@@ -1,11 +1,16 @@
 import re
+import zlib
 import datetime
 import requests
 from bs4 import BeautifulSoup
 from typing import List, Optional, Tuple, Dict, Any
 
 from src.config import (
-    INVESTORGAIN_API_URL,
+    NSE_HOME_URL,
+    NSE_CURRENT_ISSUES_URL,
+    NSE_UPCOMING_ISSUES_URL,
+    NSE_PAST_ISSUES_URL,
+    NSE_IPO_DETAIL_URL,
     CHITTORGARH_BASE_URL,
     HTTP_HEADERS
 )
@@ -43,9 +48,9 @@ class IPOScraper:
         """
         Executes a complete online update cycle:
         1. Preloads Chittorgarh DRHP map
-        2. Fetches all live IPOs from Investorgain
-        3. Filters strictly for Mainboard IPOs (excludes SMEs)
-        4. Enriches each IPO with DRHP fundamentals from Chittorgarh
+        2. Fetches live, upcoming, and recent past Mainboard IPOs from NSE India
+        3. Filters strictly for Mainboard Equity IPOs (excludes SMEs)
+        4. Enriches each IPO with official NSE bidDetails & DRHP fundamentals
         5. Calculates decision verdict
         6. Persists in DB and returns records
         """
@@ -59,7 +64,7 @@ class IPOScraper:
                 if detail:
                     processed.append(detail)
             except Exception as e:
-                print(f"Error processing IPO {item.get('~ipo_name')}: {e}")
+                print(f"Error processing IPO {item.get('companyName') or item.get('company')}: {e}")
 
         # Rank all IPOs in explicit 1-2-3-4-5 priority order
         ranked = DecisionEngine.rank_ipos(processed)
@@ -68,79 +73,188 @@ class IPOScraper:
 
         return ranked
 
-    def _fetch_live_ipos(self) -> List[Dict[str, Any]]:
+    def _init_nse_session(self):
+        """Initializes NSE session cookies required by NSE API endpoints."""
         try:
-            resp = self.session.get(INVESTORGAIN_API_URL, timeout=20)
-            resp.raise_for_status()
-            data = resp.json()
-            table_data = data.get("reportTableData", [])
-            
-            # Filter strictly for Mainboard IPOs (NO SMEs!)
-            mainboard = [
-                x for x in table_data 
-                if str(x.get("~ipo_category1", "")).strip().upper() == "IPO"
-            ]
-            return mainboard
+            self.session.get(NSE_HOME_URL, timeout=12)
         except Exception as e:
-            print(f"Error fetching live IPOs from API: {e}")
-            return []
+            print(f"Warning: NSE session init failed: {e}")
+
+    def _fetch_live_ipos(self) -> List[Dict[str, Any]]:
+        self._init_nse_session()
+        by_symbol: Dict[str, Dict[str, Any]] = {}
+
+        # 1. Currently Open Mainboard IPOs
+        try:
+            resp = self.session.get(NSE_CURRENT_ISSUES_URL, timeout=15)
+            if resp.status_code == 200:
+                for x in resp.json():
+                    sym = str(x.get("symbol", "")).strip().upper()
+                    series = str(x.get("series", "")).strip().upper()
+                    if sym and series == "EQUITY":
+                        x["_source_status"] = "O"
+                        by_symbol[sym] = x
+        except Exception as e:
+            print(f"Error fetching NSE current IPOs: {e}")
+
+        # 2. Upcoming Mainboard IPOs
+        try:
+            resp = self.session.get(NSE_UPCOMING_ISSUES_URL, timeout=15)
+            if resp.status_code == 200:
+                for x in resp.json():
+                    sym = str(x.get("symbol", "")).strip().upper()
+                    series = str(x.get("series", "")).strip().upper()
+                    if sym and series == "EQUITY" and sym not in by_symbol:
+                        x["_source_status"] = "U"
+                        by_symbol[sym] = x
+        except Exception as e:
+            print(f"Error fetching NSE upcoming IPOs: {e}")
+
+        # 3. Recent Past / Closed Mainboard IPOs (top 12)
+        try:
+            resp = self.session.get(NSE_PAST_ISSUES_URL, timeout=15)
+            if resp.status_code == 200:
+                count = 0
+                for x in resp.json():
+                    sym = str(x.get("symbol", "")).strip().upper()
+                    sec_type = str(x.get("securityType", "")).strip().upper()
+                    if sym and sec_type == "EQUITY" and sym not in by_symbol:
+                        x["_source_status"] = "C"
+                        by_symbol[sym] = x
+                        count += 1
+                        if count >= 12:
+                            break
+        except Exception as e:
+            print(f"Error fetching NSE past IPOs: {e}")
+
+        return list(by_symbol.values())
+
+    @staticmethod
+    def _parse_nse_date(date_str: Optional[str]) -> Optional[str]:
+        if not date_str or str(date_str).strip() in ["-", "", "TBD"]:
+            return None
+        s = str(date_str).strip()
+        for fmt in ("%d-%b-%Y", "%Y-%m-%d", "%d-%m-%Y"):
+            try:
+                return datetime.datetime.strptime(s[:11], fmt).strftime("%Y-%m-%d")
+            except ValueError:
+                continue
+        return s
+
+    @staticmethod
+    def _parse_nse_price(price_str: Optional[str]) -> Tuple[Optional[float], str]:
+        if not price_str or str(price_str).strip() in ["-", ""]:
+            return None, "TBD"
+        nums = re.findall(r'(\d+(?:\.\d+)?)', str(price_str).replace(",", ""))
+        if not nums:
+            return None, "TBD"
+        upper = float(nums[-1])
+        if len(nums) >= 2 and float(nums[0]) != upper:
+            band = f"₹{nums[0]} - ₹{nums[-1]}"
+        else:
+            band = f"₹{nums[-1]}"
+        return upper, band
+
+    def _fetch_nse_detail(self, symbol: str) -> Dict[str, Any]:
+        result: Dict[str, Any] = {
+            "total_sub": None,
+            "qib_sub": None,
+            "nii_sub": None,
+            "retail_sub": None,
+            "lot_size": None,
+            "fresh_cr": None,
+            "ofs_cr": None,
+            "issue_size_cr": None,
+            "rhp_url": None,
+        }
+        try:
+            resp = self.session.get(NSE_IPO_DETAIL_URL.format(symbol=symbol), timeout=12)
+            if resp.status_code != 200:
+                return result
+            data = resp.json()
+
+            # Parse category-wise subscription from bidDetails
+            for row in data.get("bidDetails", []):
+                cat = str(row.get("category", "")).strip()
+                sr = str(row.get("srNo", "") or "").strip()
+                val_str = str(row.get("noOfTime", "") or "").strip()
+                if not val_str:
+                    continue
+                try:
+                    val = round(float(val_str), 2)
+                except ValueError:
+                    continue
+
+                if cat.lower() == "total":
+                    result["total_sub"] = val
+                elif sr == "1" or "Qualified Institutional Buyers" in cat:
+                    result["qib_sub"] = val
+                elif sr == "2" or cat == "Non Institutional Investors":
+                    result["nii_sub"] = val
+                elif sr == "3" or "Retail Individual Investors" in cat:
+                    result["retail_sub"] = val
+
+            # Parse issueInfo metadata
+            for item in data.get("issueInfo", {}).get("dataList", []):
+                title = str(item.get("title") or "").strip()
+                val = str(item.get("value") or "").strip()
+                if title == "Bid Lot":
+                    m = re.search(r'(\d+)', val.replace(",", ""))
+                    if m:
+                        result["lot_size"] = int(m.group(1))
+                elif title == "Red Herring Prospectus" and val.startswith("http"):
+                    result["rhp_url"] = val
+                elif title == "Issue Size":
+                    m_fresh = re.search(r'Fresh issue[^0-9]*([0-9.,]+)\s*million', val, re.IGNORECASE)
+                    m_ofs = re.search(r'Offer for sale[^0-9]*([0-9.,]+)\s*million', val, re.IGNORECASE)
+                    if m_fresh:
+                        result["fresh_cr"] = round(float(m_fresh.group(1).replace(",", "")) / 10.0, 2)
+                    if m_ofs:
+                        result["ofs_cr"] = round(float(m_ofs.group(1).replace(",", "")) / 10.0, 2)
+                    if result["fresh_cr"] is not None or result["ofs_cr"] is not None:
+                        tot_cr = (result["fresh_cr"] or 0.0) + (result["ofs_cr"] or 0.0)
+                        if tot_cr > 0:
+                            result["issue_size_cr"] = f"₹{tot_cr:,.2f} Cr"
+
+        except Exception as e:
+            print(f"Error fetching NSE detail for {symbol}: {e}")
+        return result
 
     def _process_single_ipo(self, raw: Dict[str, Any]) -> Optional[IPODetail]:
-        ipo_id = int(raw.get("~id", 0))
-        if not ipo_id:
+        symbol = str(raw.get("symbol", "")).strip().upper()
+        if not symbol:
             return None
 
-        raw_name = raw.get("~ipo_name", "")
-        if not raw_name:
-            # Fallback parse from Name html
-            m = re.search(r'>([^<]+)</a>', raw.get("Name", ""))
-            raw_name = m.group(1).strip() if m else "Unknown IPO"
+        raw_name = str(raw.get("companyName") or raw.get("company") or symbol).strip()
+        ipo_id = zlib.crc32(symbol.encode("utf-8")) & 0x7FFFFFFF
+        slug = f"/ipo/{symbol.lower()}/"
 
-        slug = re.sub(r'^/gmp/', '/ipo/', raw.get("~urlrewrite_folder_name", ""))
-        
         # Price parsing
-        price_val = None
-        price_str = str(raw.get("Price (₹)", "")).strip()
-        m_price = re.search(r'(\d+(?:\.\d+)?)', price_str)
-        if m_price:
-            try:
-                price_val = float(m_price.group(1))
-            except ValueError:
-                pass
-
-        # Lot size
-        lot_val = None
-        lot_str = str(raw.get("Lot", "")).strip()
-        if lot_str and lot_str.isdigit():
-            lot_val = int(lot_str)
-
-        # Issue size
-        issue_size_str = raw.get("IPO Size", "")
-        # Clean HTML symbols like &#8377;
-        issue_size_clean = re.sub(r'&#8377;', '₹', issue_size_str).strip()
+        price_raw = raw.get("issuePrice") or raw.get("priceRange")
+        if price_raw == "-" and raw.get("priceRange"):
+            price_raw = raw.get("priceRange")
+        price_val, price_band = self._parse_nse_price(price_raw)
 
         # Dates & Status
-        open_date_str = raw.get("~Srt_Open") or raw.get("Open")
-        close_date_str = raw.get("~Srt_Close") or raw.get("Close")
-        allotment_date = raw.get("~Srt_BoA_Dt") or raw.get("BoA Dt")
-        listing_date = raw.get("~Str_Listing") or raw.get("Listing")
+        open_date_str = self._parse_nse_date(raw.get("issueStartDate") or raw.get("ipoStartDate"))
+        close_date_str = self._parse_nse_date(raw.get("issueEndDate") or raw.get("ipoEndDate"))
+        listing_date = self._parse_nse_date(raw.get("listingDate"))
 
-        status_code = str(raw.get("~ipo_status1", "")).strip().upper()
+        status_code = str(raw.get("_source_status", "U")).strip().upper()
         status = self._derive_status(status_code, open_date_str, close_date_str)
+        if listing_date and listing_date != "-":
+            status = StatusType.LISTED
 
-        # P/E from listing table as initial baseline
-        pe_val = None
-        pe_str = str(raw.get("~P/E", "")).strip()
-        if pe_str and pe_str != "--":
-            try:
-                pe_val = float(pe_str)
-            except ValueError:
-                pass
+        # Fetch official NSE detail (subscription breakdown, lot size, fresh/OFS, RHP)
+        nse_detail = self._fetch_nse_detail(symbol)
 
-        # Now enrich with DRHP financials from Chittorgarh or detail search
-        financials, kpis, detail_pe, eps_val, fresh_cr, ofs_cr = self._scrape_chittorgarh_details(raw_name, slug)
-        if detail_pe is not None:
-            pe_val = detail_pe
+        # Enrich with DRHP financials from Chittorgarh
+        financials, kpis, pe_val, eps_val, chit_fresh_cr, chit_ofs_cr = self._scrape_chittorgarh_details(raw_name, slug)
+
+        fresh_cr = nse_detail["fresh_cr"] if nse_detail["fresh_cr"] is not None else chit_fresh_cr
+        ofs_cr = nse_detail["ofs_cr"] if nse_detail["ofs_cr"] is not None else chit_ofs_cr
+        lot_val = nse_detail["lot_size"]
+        issue_size_clean = nse_detail["issue_size_cr"] or "TBD"
 
         roe_val = kpis.get("roe")
         roce_val = kpis.get("roce")
@@ -165,18 +279,13 @@ class IPOScraper:
             financials=financials
         )
 
-        # Evaluate Subscription Demand
-        sub_str = str(raw.get("Sub", "")).replace("x", "").strip()
-        sub_val = None
-        try:
-            if sub_str and sub_str != "-":
-                sub_val = float(sub_str)
-        except ValueError:
-            pass
-
+        # Evaluate Official NSE Subscription Demand
         hype = DecisionEngine.evaluate_hype(
-            subscription=sub_val,
-            price=price_val
+            subscription=nse_detail["total_sub"],
+            price=price_val,
+            qib_sub=nse_detail["qib_sub"],
+            nii_sub=nse_detail["nii_sub"],
+            retail_sub=nse_detail["retail_sub"]
         )
 
         # Resolve Final Decision with Book Wisdom
@@ -198,15 +307,15 @@ class IPOScraper:
             category="IPO",
             status=status,
             price=price_val,
-            price_band=f"₹{price_val}" if price_val else "TBD",
+            price_band=price_band,
             lot_size=lot_val,
-            issue_size_cr=issue_size_clean if issue_size_clean != "-" else "TBD",
+            issue_size_cr=issue_size_clean,
             fresh_issue_cr=fresh_cr,
             ofs_cr=ofs_cr,
             ofs_ratio_pct=ofs_ratio_val,
             open_date=open_date_str if open_date_str else "TBD",
             close_date=close_date_str if close_date_str else "TBD",
-            allotment_date=allotment_date if allotment_date else "TBD",
+            allotment_date="TBD",
             listing_date=listing_date if listing_date else "TBD",
             fundamentals=fundamentals,
             financials=financials,
@@ -214,7 +323,7 @@ class IPOScraper:
             decision=decision,
             book_wisdom=decision.book_wisdom,
             updated_at=now_str,
-            source_url=None
+            source_url=nse_detail["rhp_url"]
         )
 
     def _derive_status(
