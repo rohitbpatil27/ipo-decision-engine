@@ -51,7 +51,7 @@ ipo-decision-engine/
 │   ├── decision_engine.py  # Fundamental scoring, allotment odds & ranking
 │   ├── models.py           # Pydantic data schemas
 │   ├── scheduler.py        # Daily background sync scheduler
-│   ├── scraper.py          # DRHP balance sheet & live GMP parser
+│   ├── scraper.py          # DRHP balance sheet & live subscription parser
 │   └── storage.py          # SQLite persistence & rank hydrator
 ├── tests/                  # Complete unit & integration test suite
 ├── vercel.json             # Vercel deployment configuration
@@ -119,13 +119,13 @@ vercel
 
 - `GET /api/ipos`: Returns all Mainboard IPOs. Query parameters:
   - `status`: `open`, `upcoming`, or omitted for all.
-  - `sort`: `date` (default), `priority`, `sub`, `gmp_desc`, `score_desc`.
+  - `sort`: `date` (default), `priority`, `sub`, `score_desc`.
 - `GET /api/ipos/{id}`: Returns detailed financial and book wisdom metrics for a specific IPO.
 - `GET /api/status`: Returns sync status, last update timestamp, and IPO counts.
-- `POST /api/refresh`: Triggers an immediate online refresh of live bidding data and GMP.
+- `POST /api/refresh`: Triggers an immediate online refresh of live bidding and subscription data.
 
 ---
 
 ## Disclaimer
 
-*Educational and research tool only. Not SEBI-registered investment advice. Initial Public Offerings involve substantial market risk, and Grey Market Premiums (GMP) are unofficial and unregulated. Perform independent financial due diligence before bidding.*
+*Educational and research tool only. Not SEBI-registered investment advice. Initial Public Offerings involve substantial market risk. Data is sourced from official DRHP disclosures and live exchange subscription tallies. Perform independent financial due diligence before bidding.*

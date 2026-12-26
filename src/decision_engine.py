@@ -2,9 +2,9 @@ import datetime
 from typing import List, Optional
 from src.config import (
     FUNDAMENTAL_STRONG_THRESHOLD,
-    GMP_HIGH_THRESHOLD,
-    GMP_VERY_HIGH_THRESHOLD,
-    GMP_WEAK_THRESHOLD,
+    SUB_HIGH_THRESHOLD,
+    SUB_VERY_HIGH_THRESHOLD,
+    SUB_MODERATE_THRESHOLD,
     IDEAL_ROE,
     IDEAL_ROCE,
     IDEAL_DEBT_TO_EQUITY,
@@ -23,7 +23,7 @@ from src.models import (
 class DecisionEngine:
     """
     Dual-Pillar IPO Decision Engine with Canonical Book Wisdom:
-    Integrates audited SEBI DRHP corporate fundamentals, Grey Market Premium (GMP),
+    Integrates audited SEBI DRHP corporate fundamentals, Live Exchange Subscription Demand,
     and empirical principles from Benjamin Graham, Peter Lynch, Prof. Jay Ritter,
     Warren Buffett, and Philip Fisher.
     """
@@ -154,53 +154,36 @@ class DecisionEngine:
 
     @staticmethod
     def evaluate_hype(
-        gmp_rs: Optional[float],
-        gmp_pct: Optional[float],
-        price: Optional[float],
-        trend: Optional[str] = "Stable",
-        subscription: Optional[float] = None
+        subscription: Optional[float] = None,
+        price: Optional[float] = None
     ) -> HypeAnalysis:
         hype = HypeAnalysis()
-        hype.gmp_rs = gmp_rs
-        hype.gmp_pct = gmp_pct
         hype.price = price
-        hype.gmp_trend = trend
         hype.subscription_times = subscription
 
-        if price and price > 0 and gmp_rs is not None:
-            hype.estimated_listing_price = round(price + gmp_rs, 2)
-            if gmp_pct is None:
-                gmp_pct = round((gmp_rs / price) * 100, 2)
-                hype.gmp_pct = gmp_pct
+        if subscription is None or subscription <= 0:
+            hype.hype_score = 0.0
+            hype.demand_level = "Awaiting Bids"
+            return hype
 
-        pct = gmp_pct if gmp_pct is not None else 0.0
-
-        score = 0.0
-        demand = "Weak"
-        if pct >= 50.0:
+        if subscription >= 50.0:
             score = 100.0
             demand = "Frenzied"
-        elif pct >= GMP_VERY_HIGH_THRESHOLD:
+        elif subscription >= SUB_VERY_HIGH_THRESHOLD:
             score = 85.0
             demand = "Very High"
-        elif pct >= GMP_HIGH_THRESHOLD:
+        elif subscription >= SUB_HIGH_THRESHOLD:
             score = 70.0
             demand = "High"
-        elif pct >= GMP_WEAK_THRESHOLD:
+        elif subscription >= SUB_MODERATE_THRESHOLD:
             score = 50.0
             demand = "Moderate"
-        elif pct >= 5.0:
+        elif subscription >= 1.0:
             score = 30.0
             demand = "Low"
-        elif pct >= 0.0:
-            score = 15.0
-            demand = "Flat"
         else:
-            score = 0.0
-            demand = "Discount Risk"
-
-        if subscription and subscription > 10.0:
-            score = min(100.0, score + 10.0)
+            score = 15.0
+            demand = "Weak"
 
         hype.hype_score = round(score, 1)
         hype.demand_level = demand
@@ -263,23 +246,23 @@ class DecisionEngine:
             wisdom.graham_rationale = f"Valuation ({pe or 'N/A'}x P/E) aligns with historical industry sector medians."
 
         # 3. Prof. Jay Ritter Empirical Performance & Exit Discipline
-        gmp_pct = hype.gmp_pct or 0.0
-        if gmp_pct >= GMP_VERY_HIGH_THRESHOLD and not fundamentals.is_strong:
+        sub = hype.subscription_times or 0.0
+        if sub >= SUB_VERY_HIGH_THRESHOLD and not fundamentals.is_strong:
             wisdom.ritter_verdict = "Mandatory Day-1 Exit"
             wisdom.ritter_rationale = (
-                "Prof. Jay Ritter's 40 years of empirical IPO data shows high-pop IPOs with weak underlying financials underperform "
+                "Prof. Jay Ritter's 40 years of empirical IPO data shows heavily oversubscribed IPOs with weak underlying financials underperform "
                 "the broad market by 15-20% over 3 years. Strategy: Harvest the initial listing pop on Day 1; do NOT get trapped holding."
             )
-        elif fundamentals.is_strong and gmp_pct >= GMP_HIGH_THRESHOLD:
+        elif fundamentals.is_strong and sub >= SUB_HIGH_THRESHOLD:
             wisdom.ritter_verdict = "Dual Strategy Qualified"
             wisdom.ritter_rationale = (
-                "Empirically rare issue combining genuine return on capital with strong first-day market liquidity. "
+                "Empirically rare issue combining genuine return on capital with strong exchange subscription liquidity. "
                 "Safe for either an opening day profit-booking or multi-year wealth compounding."
             )
         else:
             wisdom.ritter_verdict = "Subdued Listing Probability"
             wisdom.ritter_rationale = (
-                "Empirical data shows issues with low listing premia rarely produce significant post-listing momentum."
+                "Empirical data shows issues with modest subscription demand rarely produce significant short-term listing momentum."
             )
 
         # 4. Warren Buffett & Charlie Munger Capital Efficiency Test
@@ -314,8 +297,7 @@ class DecisionEngine:
         subscription_times: Optional[float],
         open_date: Optional[str] = None,
         close_date: Optional[str] = None,
-        status: Optional[str] = None,
-        gmp_pct: Optional[float] = None
+        status: Optional[str] = None
     ) -> str:
         """
         Derives retail allotment probability directly from how much the IPO is subscribed.
@@ -347,10 +329,6 @@ class DecisionEngine:
         elif open_date and open_date == today_str:
             return "Bidding opened today (Awaiting Day 1 tally)"
         else:
-            if gmp_pct and gmp_pct >= 30.0:
-                return "Competitive bidding expected (~1 in 10+ lottery)"
-            elif gmp_pct and gmp_pct >= 15.0:
-                return "Moderate demand expected (~1 in 3-5 chance)"
             return "Awaiting subscription tally"
 
     @classmethod
@@ -365,7 +343,8 @@ class DecisionEngine:
     ) -> IPODecision:
         f_score = fundamentals.total_score
         is_strong = fundamentals.is_strong
-        gmp_pct = hype.gmp_pct if hype.gmp_pct is not None else 0.0
+        sub = hype.subscription_times if hype.subscription_times is not None else 0.0
+        sub_label = f"{sub:.1f}x" if hype.subscription_times is not None else "0.0x"
 
         # Run Book Wisdom Engine
         wisdom = cls.evaluate_book_wisdom(
@@ -376,57 +355,54 @@ class DecisionEngine:
             ofs_ratio_pct=ofs_ratio_pct
         )
 
-        points = []
-
         f_summary = (
             f"Fundamental Health Score: {f_score}/100. "
             f"ROE: {fundamentals.roe or 'N/A'}%, ROCE: {fundamentals.roce or 'N/A'}%, "
             f"D/E: {fundamentals.debt_to_equity or 'N/A'}, P/E: {fundamentals.pe or 'N/A'}x."
         )
         h_summary = (
-            f"Market Hype Score: {hype.hype_score}/100. "
-            f"GMP: ₹{hype.gmp_rs or 0} ({gmp_pct}%), Demand: {hype.demand_level}."
+            f"Market Demand Score: {hype.hype_score}/100. "
+            f"Subscription: {sub_label}, Demand: {hype.demand_level}."
         )
 
         allotment_chance = DecisionEngine.calculate_allotment_chance(
-            subscription_times=hype.subscription_times,
-            gmp_pct=gmp_pct
+            subscription_times=hype.subscription_times
         )
 
         top_3 = []
 
         # 1. APPLY for Listing Gains as well as Long Term
-        if is_strong and gmp_pct >= GMP_HIGH_THRESHOLD:
+        if is_strong and sub >= SUB_HIGH_THRESHOLD:
             verdict = DecisionType.APPLY_BOTH
             color = DecisionBadgeColor.GREEN
-            headline = f"Strong Buy: Robust business fundamentals reinforced by high grey market demand ({gmp_pct}% GMP)."
+            headline = f"Strong Buy: Robust business fundamentals reinforced by strong subscription demand ({sub_label} subscribed)."
             
             top_3 = [
                 f"Superior Business Health: Scored {f_score:.0f}/100 with ROE of {fundamentals.roe or 'N/A'}% and solid balance sheet.",
-                f"High Listing Buffer: {gmp_pct:.1f}% GMP provides ample margin of safety against market opening volatility.",
+                f"Strong Institutional & Retail Demand: {sub_label} subscription signals healthy post-listing liquidity.",
                 "Dual Flexibility: You can pocket immediate Day-1 listing gains or comfortably retain for compound long-term wealth."
             ]
 
         # 2. APPLY only for Long Term
-        elif is_strong and gmp_pct < GMP_HIGH_THRESHOLD:
+        elif is_strong and sub < SUB_HIGH_THRESHOLD:
             verdict = DecisionType.APPLY_LONG_TERM
             color = DecisionBadgeColor.PURPLE
-            headline = f"Long-Term Value: High corporate quality ({f_score}/100), but muted listing buzz ({gmp_pct}% GMP)."
+            headline = f"Long-Term Value: High corporate quality ({f_score}/100), with early or modest subscription ({sub_label})."
             
             top_3 = [
                 f"Resilient Fundamentals: High-quality company ({f_score:.0f}/100) with healthy return on capital.",
                 f"Fair Valuation Multiple: Sensibly priced at {fundamentals.pe or 'reasonable'}x P/E for multi-year re-rating.",
-                f"Muted Listing Pop: At {gmp_pct:.1f}% GMP, do NOT apply for short-term flips; apply exclusively for patient holding."
+                f"Modest Subscription ({sub_label}): Do NOT apply for short-term flips; apply exclusively for patient holding."
             ]
 
         # 3. APPLY only for Listing Gains
-        elif (not is_strong) and gmp_pct >= GMP_VERY_HIGH_THRESHOLD:
+        elif (not is_strong) and sub >= SUB_VERY_HIGH_THRESHOLD:
             verdict = DecisionType.APPLY_LISTING_GAINS
             color = DecisionBadgeColor.AMBER
-            headline = f"Tactical Listing Flip: Market frenzy ({gmp_pct}% GMP) offers listing upside, but fundamentals do not support long-term holding."
+            headline = f"Tactical Listing Flip: Heavy oversubscription ({sub_label}) signals listing momentum, but fundamentals do not support long-term holding."
             
             top_3 = [
-                f"Strong Listing Demand: {gmp_pct:.1f}% GMP offers attractive listing-day profit opportunity.",
+                f"Strong Subscription Demand: {sub_label} oversubscription indicates intense short-term bidding interest.",
                 "Strict Day-1 Exit Discipline: Jay Ritter rule applies — exit on listing session; do NOT hold as long-term investment.",
                 f"Weak Corporate Moat: Fundamentals scored only {f_score:.0f}/100 with debt, lower margins, or high valuation."
             ]
@@ -435,11 +411,11 @@ class DecisionEngine:
         else:
             verdict = DecisionType.AVOID
             color = DecisionBadgeColor.RED
-            headline = f"Do Not Apply: Unfavorable risk-reward with weak fundamentals ({f_score}/100) and insufficient listing cushion ({gmp_pct}% GMP)."
+            headline = f"Do Not Apply: Unfavorable risk-reward with weak fundamentals ({f_score}/100) and insufficient subscription demand ({sub_label})."
             
             top_3 = [
                 f"Sub-Par Financial Health: Total score {f_score:.0f}/100 indicates below-average financial stability.",
-                f"Deficient Listing Buffer: At {gmp_pct:.1f}% GMP, there is significant risk of listing flat or at a discount.",
+                f"Muted Bidding Demand: At {sub_label} subscription, there is limited institutional cushion against listing volatility.",
                 "Capital preservation priority: Conserve capital and skip this issue to bid on higher-priority IPOs."
             ]
 
@@ -464,14 +440,14 @@ class DecisionEngine:
         def get_priority_weight(ipo):
             v = ipo.decision.verdict
             f_score = ipo.fundamentals.total_score or 0.0
-            gmp_pct = ipo.hype.gmp_pct or 0.0
+            sub_score = ipo.hype.hype_score or 0.0
             
             if v == DecisionType.APPLY_BOTH:
-                return 1000.0 + (f_score * 0.5) + (gmp_pct * 0.5)
+                return 1000.0 + (f_score * 0.5) + (sub_score * 0.5)
             elif v == DecisionType.APPLY_LONG_TERM:
-                return 700.0 + (f_score * 0.7) + (gmp_pct * 0.3)
+                return 700.0 + (f_score * 0.7) + (sub_score * 0.3)
             elif v == DecisionType.APPLY_LISTING_GAINS:
-                return 500.0 + (gmp_pct * 0.8) + (f_score * 0.2)
+                return 500.0 + (sub_score * 0.8) + (f_score * 0.2)
             else:
                 return 100.0 + f_score
 
@@ -488,8 +464,7 @@ class DecisionEngine:
                 subscription_times=ipo.hype.subscription_times,
                 open_date=ipo.open_date,
                 close_date=ipo.close_date,
-                status=status_str,
-                gmp_pct=ipo.hype.gmp_pct
+                status=status_str
             )
             ipo.allotment_chance = chance
             ipo.decision.allotment_chance = chance

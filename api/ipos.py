@@ -19,7 +19,7 @@ app = FastAPI(title="IPO Decision Engine - List IPOs")
 @app.get("/", response_model=List[IPODetail])
 def get_ipos(
     status: Optional[str] = Query(None, description="Filter by status: open, upcoming, or all"),
-    sort: Optional[str] = Query("date", description="Sort by: date, priority, sub, gmp_desc, score_desc")
+    sort: Optional[str] = Query("date", description="Sort by: date, priority, sub, score_desc")
 ):
     return list_ipos(status=status, sort=sort)
 

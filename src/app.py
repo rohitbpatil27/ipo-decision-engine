@@ -71,7 +71,7 @@ def api_root():
 @app.get("/ipos", response_model=List[IPODetail])
 def list_ipos(
     status: Optional[str] = Query(None, description="Filter by status: open, upcoming, or all"),
-    sort: Optional[str] = Query("date", description="Sort by: date, priority, sub, gmp_desc, score_desc")
+    sort: Optional[str] = Query("date", description="Sort by: date, priority, sub, score_desc")
 ):
     """
     Returns list of Mainboard IPOs with calculated verdicts.
@@ -89,8 +89,6 @@ def list_ipos(
         ipos.sort(key=lambda x: (x.priority_rank or 999))
     elif sort == "sub":
         ipos.sort(key=lambda x: (x.hype.subscription_times or -1), reverse=True)
-    elif sort in ["gmp_desc", "gmp"]:
-        ipos.sort(key=lambda x: (x.hype.gmp_pct or -999), reverse=True)
     elif sort in ["score_desc", "score"]:
         ipos.sort(key=lambda x: (x.fundamentals.total_score or 0), reverse=True)
     else:

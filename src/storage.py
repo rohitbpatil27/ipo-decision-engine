@@ -334,8 +334,7 @@ class Storage:
                 subscription_times=sub_times,
                 open_date=row["open_date"],
                 close_date=row["close_date"],
-                status=row["status"],
-                gmp_pct=hype_data.get("gmp_pct")
+                status=row["status"]
             )
             decision_data["allotment_chance"] = allotment_chance
 

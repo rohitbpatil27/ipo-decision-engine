@@ -96,7 +96,7 @@ class IPOScraper:
             m = re.search(r'>([^<]+)</a>', raw.get("Name", ""))
             raw_name = m.group(1).strip() if m else "Unknown IPO"
 
-        slug = raw.get("~urlrewrite_folder_name", "")
+        slug = re.sub(r'^/gmp/', '/ipo/', raw.get("~urlrewrite_folder_name", ""))
         
         # Price parsing
         price_val = None
@@ -107,37 +107,6 @@ class IPOScraper:
                 price_val = float(m_price.group(1))
             except ValueError:
                 pass
-
-        # GMP parsing
-        gmp_pct_val = None
-        gmp_pct_str = str(raw.get("~gmp_percent_calc", "")).strip()
-        if gmp_pct_str:
-            try:
-                gmp_pct_val = float(gmp_pct_str)
-            except ValueError:
-                pass
-
-        gmp_rs_val = None
-        max_gmp_str = str(raw.get("~max_gmp1", "")).strip()
-        if max_gmp_str and max_gmp_str != "0":
-            try:
-                gmp_rs_val = float(max_gmp_str)
-            except ValueError:
-                pass
-        
-        # If gmp_rs is still None, try parsing from GMP column
-        if gmp_rs_val is None:
-            gmp_cell = raw.get("GMP", "")
-            m_gmp = re.search(r'&#8377;<b>([0-9.]+)</b>', gmp_cell)
-            if m_gmp:
-                try:
-                    gmp_rs_val = float(m_gmp.group(1))
-                except ValueError:
-                    pass
-
-        # Calculate GMP percentage if missing or 0 while gmp_rs is positive
-        if (gmp_pct_val is None or gmp_pct_val == 0.0) and price_val and price_val > 0 and gmp_rs_val is not None and gmp_rs_val > 0:
-            gmp_pct_val = round((gmp_rs_val / price_val) * 100, 2)
 
         # Lot size
         lot_val = None
@@ -196,14 +165,8 @@ class IPOScraper:
             financials=financials
         )
 
-        # Evaluate Hype
-        trend_str = "Stable"
-        if raw.get("GMP") and "↑" in raw.get("GMP"):
-            trend_str = "Upward"
-        elif raw.get("GMP") and "↓" in raw.get("GMP"):
-            trend_str = "Downward"
-
-        sub_str = raw.get("Sub", "").replace("x", "").strip()
+        # Evaluate Subscription Demand
+        sub_str = str(raw.get("Sub", "")).replace("x", "").strip()
         sub_val = None
         try:
             if sub_str and sub_str != "-":
@@ -212,11 +175,8 @@ class IPOScraper:
             pass
 
         hype = DecisionEngine.evaluate_hype(
-            gmp_rs=gmp_rs_val,
-            gmp_pct=gmp_pct_val,
-            price=price_val,
-            trend=trend_str,
-            subscription=sub_val
+            subscription=sub_val,
+            price=price_val
         )
 
         # Resolve Final Decision with Book Wisdom
@@ -254,7 +214,7 @@ class IPOScraper:
             decision=decision,
             book_wisdom=decision.book_wisdom,
             updated_at=now_str,
-            source_url=f"https://www.investorgain.com{slug}" if slug else None
+            source_url=None
         )
 
     def _derive_status(

@@ -5,7 +5,7 @@ from src.models import DecisionType, DecisionBadgeColor, FinancialYearItem
 class TestDecisionEngine(unittest.TestCase):
 
     def test_case_1_apply_both(self):
-        """High fundamentals (>=60) + High GMP (>=20%) -> Apply Both"""
+        """High fundamentals (>=60) + High Subscription (>=10x) -> Apply Both"""
         financials = [
             FinancialYearItem(period="FY26", revenue_cr=1000.0, pat_cr=150.0, assets_cr=2000.0, net_worth_cr=1200.0),
             FinancialYearItem(period="FY25", revenue_cr=800.0, pat_cr=110.0, assets_cr=1600.0, net_worth_cr=1000.0)
@@ -21,11 +21,10 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertGreaterEqual(fundamentals.total_score, 60.0)
 
         hype = DecisionEngine.evaluate_hype(
-            gmp_rs=70.0,
-            gmp_pct=35.0,
+            subscription=35.0,
             price=200.0
         )
-        self.assertGreaterEqual(hype.gmp_pct, 20.0)
+        self.assertGreaterEqual(hype.subscription_times, 10.0)
 
         decision = DecisionEngine.resolve_decision(fundamentals, hype, "Alpha Corp", fresh_issue_cr=400.0, ofs_cr=100.0, ofs_ratio_pct=20.0)
         self.assertEqual(decision.verdict, DecisionType.APPLY_BOTH)
@@ -35,7 +34,7 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertEqual(decision.book_wisdom.lynch_verdict, "Growth Expansion Confirmed")
 
     def test_case_2_apply_long_term_only(self):
-        """High fundamentals (>=60) + Muted GMP (<20%) -> Apply only for Long Term"""
+        """High fundamentals (>=60) + Muted Subscription (<10x) -> Apply only for Long Term"""
         financials = [
             FinancialYearItem(period="FY26", revenue_cr=1200.0, pat_cr=180.0),
             FinancialYearItem(period="FY25", revenue_cr=1000.0, pat_cr=140.0)
@@ -50,11 +49,10 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertTrue(fundamentals.is_strong)
 
         hype = DecisionEngine.evaluate_hype(
-            gmp_rs=16.0,
-            gmp_pct=8.0,
+            subscription=2.5,
             price=200.0
         )
-        self.assertLess(hype.gmp_pct, 20.0)
+        self.assertLess(hype.subscription_times, 10.0)
 
         decision = DecisionEngine.resolve_decision(fundamentals, hype, "Beta Quality Ltd")
         self.assertEqual(decision.verdict, DecisionType.APPLY_LONG_TERM)
@@ -62,7 +60,7 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertTrue(any("patient" in pt for pt in decision.key_points))
 
     def test_case_3_apply_listing_gains_only(self):
-        """Weak fundamentals (<60) + Frenzied GMP (>=25%) -> Apply only for Listing Gains"""
+        """Weak fundamentals (<60) + Frenzied Subscription (>=25x) -> Apply only for Listing Gains"""
         financials = [
             FinancialYearItem(period="FY26", revenue_cr=500.0, pat_cr=10.0),
             FinancialYearItem(period="FY25", revenue_cr=520.0, pat_cr=15.0)
@@ -78,11 +76,10 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertLess(fundamentals.total_score, 60.0)
 
         hype = DecisionEngine.evaluate_hype(
-            gmp_rs=45.0,
-            gmp_pct=45.0,
+            subscription=45.0,
             price=100.0
         )
-        self.assertGreaterEqual(hype.gmp_pct, 25.0)
+        self.assertGreaterEqual(hype.subscription_times, 25.0)
 
         decision = DecisionEngine.resolve_decision(fundamentals, hype, "Gamma Hype Ltd", ofs_ratio_pct=85.0)
         self.assertEqual(decision.verdict, DecisionType.APPLY_LISTING_GAINS)
@@ -92,7 +89,7 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertEqual(decision.book_wisdom.lynch_verdict, "Promoter Cashout Alert")
 
     def test_case_4_do_not_apply(self):
-        """Weak fundamentals (<60) + Weak GMP (<15%) -> Do Not Apply (Avoid)"""
+        """Weak fundamentals (<60) + Weak Subscription (<25x) -> Do Not Apply (Avoid)"""
         financials = [
             FinancialYearItem(period="FY26", revenue_cr=300.0, pat_cr=-20.0),
             FinancialYearItem(period="FY25", revenue_cr=350.0, pat_cr=-10.0)
@@ -107,11 +104,10 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertFalse(fundamentals.is_strong)
 
         hype = DecisionEngine.evaluate_hype(
-            gmp_rs=2.0,
-            gmp_pct=2.0,
+            subscription=0.8,
             price=100.0
         )
-        self.assertLess(hype.gmp_pct, 15.0)
+        self.assertLess(hype.subscription_times, 25.0)
 
         decision = DecisionEngine.resolve_decision(fundamentals, hype, "Delta Risk Ltd")
         self.assertEqual(decision.verdict, DecisionType.AVOID)
@@ -126,7 +122,7 @@ class TestDecisionEngine(unittest.TestCase):
             debt_to_equity=0.5,
             pe=55.0  # Excessive PE multiple
         )
-        hype = DecisionEngine.evaluate_hype(gmp_rs=10.0, gmp_pct=10.0, price=100.0)
+        hype = DecisionEngine.evaluate_hype(subscription=10.0, price=100.0)
         wisdom = DecisionEngine.evaluate_book_wisdom(fundamentals, hype)
         self.assertEqual(wisdom.graham_verdict, "Speculative Valuation")
         self.assertIn("Benjamin Graham", wisdom.graham_rationale)

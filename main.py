@@ -34,7 +34,7 @@ def run_cli_view():
         print(f"\n* {ipo.name.upper()} (Price: ₹{ipo.price or 'TBD'})")
         print(f"  VERDICT    : [{ipo.decision.verdict.value}]")
         print(f"  FUNDAMENTAL: {ipo.fundamentals.total_score}/100 | ROE: {ipo.fundamentals.roe or 'N/A'}% | P/E: {ipo.fundamentals.pe or 'N/A'}x")
-        print(f"  MARKET GMP : ₹{ipo.hype.gmp_rs or 0} ({ipo.hype.gmp_pct or 0}%) | Demand: {ipo.hype.demand_level}")
+        print(f"  SUBSCRIPTION: {ipo.hype.subscription_times or 0:.2f}x | Demand: {ipo.hype.demand_level}")
         print(f"  RATIONALE  : {ipo.decision.headline}")
         for pt in ipo.decision.key_points[:2]:
             print(f"    - {pt}")
@@ -43,7 +43,7 @@ def run_cli_view():
     for ipo in upcoming_ipos[:5]:
         print(f"\n* {ipo.name} (Opens: {ipo.open_date})")
         print(f"  VERDICT    : [{ipo.decision.verdict.value}]")
-        print(f"  FUNDAMENTAL: {ipo.fundamentals.total_score}/100 | GMP: {ipo.hype.gmp_pct or 0}%")
+        print(f"  FUNDAMENTAL: {ipo.fundamentals.total_score}/100 | Subscription: {ipo.hype.subscription_times or 0:.2f}x")
         print(f"  RATIONALE  : {ipo.decision.headline}")
     print("\n" + "=" * 75)
 

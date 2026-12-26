@@ -31,7 +31,7 @@ class TestStorage(unittest.TestCase):
         ipo = IPODetail(
             id=101,
             name="Test Mainboard IPO",
-            slug="/gmp/test-ipo/101/",
+            slug="/ipo/test-ipo/101/",
             category="IPO",
             status=StatusType.OPEN,
             price=150.0,
@@ -42,14 +42,14 @@ class TestStorage(unittest.TestCase):
             close_date="2026-09-14",
             fundamentals=FundamentalAnalysis(roe=18.0, roce=20.0, total_score=75.0, is_strong=True),
             financials=[],
-            hype=HypeAnalysis(gmp_rs=45.0, gmp_pct=30.0, hype_score=85.0),
+            hype=HypeAnalysis(subscription_times=30.0, hype_score=85.0, demand_level="Very High"),
             decision=IPODecision(
                 verdict=DecisionType.APPLY_BOTH,
                 badge_color=DecisionBadgeColor.GREEN,
                 headline="Great IPO",
                 key_points=["Solid numbers"],
                 fundamental_summary="High quality",
-                sentiment_summary="High GMP"
+                sentiment_summary="High Subscription"
             ),
             updated_at="2026-09-10 12:00:00"
         )

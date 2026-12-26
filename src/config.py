@@ -40,9 +40,9 @@ HTTP_HEADERS = {
 
 # Decision Engine Thresholds
 FUNDAMENTAL_STRONG_THRESHOLD = 60.0    # Score >= 60 indicates solid fundamental base
-GMP_HIGH_THRESHOLD = 20.0             # GMP% >= 20% indicates strong listing gain sentiment
-GMP_VERY_HIGH_THRESHOLD = 25.0        # GMP% >= 25% allows listing-gain-only even with weaker fundamentals
-GMP_WEAK_THRESHOLD = 15.0             # GMP% < 15% offers insufficient listing buffer for weak fundamentals
+SUB_HIGH_THRESHOLD = 10.0             # Subscription >= 10x indicates strong demand
+SUB_VERY_HIGH_THRESHOLD = 25.0        # Subscription >= 25x indicates frenzied listing demand
+SUB_MODERATE_THRESHOLD = 3.0          # Subscription >= 3x indicates moderate demand
 
 # Return and Leverage Ratios
 IDEAL_ROE = 15.0                      # ROE >= 15% is healthy

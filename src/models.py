@@ -72,14 +72,10 @@ class FundamentalAnalysis(BaseModel):
     is_strong: bool = False
 
 class HypeAnalysis(BaseModel):
-    gmp_rs: Optional[float] = None
-    gmp_pct: Optional[float] = None
     price: Optional[float] = None
-    estimated_listing_price: Optional[float] = None
-    gmp_trend: Optional[str] = "Stable"
     subscription_times: Optional[float] = None
     hype_score: float = 0.0            # Max 100
-    demand_level: str = "Neutral"      # Very High, High, Moderate, Low, Weak
+    demand_level: str = "Awaiting Bids" # Frenzied, Very High, High, Moderate, Low, Weak, Awaiting Bids
 
 class IPODecision(BaseModel):
     verdict: DecisionType
