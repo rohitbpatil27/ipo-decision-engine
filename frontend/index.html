@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="REACH IPO Advisor — Simple, unbiased Indian Mainboard IPO recommendations powered by official NSE India & SEBI DRHP disclosures." />
+  <meta name="description" content="REACH IPO Analytics — Quantitative Indian Mainboard IPO research powered by official NSE India & SEBI DRHP disclosures." />
   <meta name="theme-color" content="#f5f5f7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <title>REACH — Mainboard IPO Advisor</title>
+  <title>REACH — Mainboard IPO Analytics</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -92,9 +92,9 @@
   <!-- Sticky Frosted Navbar -->
   <header class="sticky top-0 z-40 glass-nav border-b border-black/[0.06]">
     <div class="max-w-4xl mx-auto px-5 h-14 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-baseline gap-2" aria-label="REACH Mainboard IPO Advisor">
+      <a href="/" class="flex items-baseline gap-2" aria-label="REACH Mainboard IPO Analytics">
         <span class="text-[17px] font-bold tracking-[-0.03em] text-[#1d1d1f]">REACH</span>
-        <span class="text-[13px] font-normal text-[#6e6e73]">IPO Advisor</span>
+        <span class="text-[13px] font-normal text-[#6e6e73]">IPO Analytics</span>
       </a>
 
       <div class="flex items-center gap-3">
@@ -117,7 +117,7 @@
     <div class="flex flex-col gap-5">
       <div>
         <h1 class="text-[26px] sm:text-[30px] font-semibold text-[#1d1d1f] leading-tight">Mainboard IPOs</h1>
-        <p class="text-[13px] text-[#6e6e73] mt-1">Unbiased verdicts from official NSE subscription &amp; SEBI DRHP filings.</p>
+        <p class="text-[13px] text-[#6e6e73] mt-1">Quantitative analysis from official NSE subscription &amp; SEBI DRHP filings.</p>
       </div>
 
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -177,8 +177,13 @@
 
       <div class="p-6 overflow-y-auto space-y-5 text-xs text-[#1d1d1f] flex-1">
         <div class="p-4 bg-[#f5f5f7] rounded-xl space-y-2">
-          <span class="font-semibold text-[#1d1d1f] block text-xs">Key Decision Factors</span>
+          <span class="font-semibold text-[#1d1d1f] block text-xs">Key Analytical Observations</span>
           <ul id="modal-top3-list" class="space-y-1.5 text-[#6e6e73]"></ul>
+        </div>
+
+        <div class="space-y-2">
+          <span class="font-semibold text-[#1d1d1f] block text-xs">Analyst Framework Breakdown</span>
+          <div id="modal-frameworks" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
         <div class="space-y-2">
@@ -204,11 +209,11 @@
     </div>
   </dialog>
 
-  <!-- Minimal Copyright Footer -->
+  <!-- Minimal Copyright & Legal Disclaimer Footer -->
   <footer class="border-t border-black/[0.06] py-5 mt-auto">
     <div class="max-w-4xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#86868b]">
       <span>&copy; 2026 REACH. All rights reserved.</span>
-      <span>Educational research only &bull; Not SEBI-registered advice &bull; NSE India &amp; SEBI DRHP</span>
+      <span>Educational &amp; quantitative research only &bull; Not SEBI-registered investment advice &bull; NSE &amp; SEBI DRHP data</span>
     </div>
   </footer>
 
@@ -445,8 +450,10 @@
         const f = ipo.fundamentals || {};
         const scoreVal = `${Number(f.total_score || 0).toFixed(0)}/100`;
         const valSub = [
+          f.roe != null ? `ROE ${f.roe}%` : null,
+          f.roce != null ? `ROCE ${f.roce}%` : null,
           f.pe != null ? `P/E ${f.pe}x` : null,
-          f.roe != null ? `ROE ${f.roe}%` : null
+          f.debt_to_equity != null ? `D/E ${f.debt_to_equity}` : null
         ].filter(Boolean).join(' · ') || 'DRHP ratios pending';
 
         // 6. Growth & Prospects
@@ -536,7 +543,7 @@
 
             <div class="pt-3 border-t border-black/[0.05] flex items-center justify-end">
               <button type="button" onclick="openModal(${Number(ipo.id)})" class="text-xs font-medium text-[#0066cc] hover:underline inline-flex items-center gap-1">
-                <span>View Balance Sheet &amp; DRHP</span>
+                <span>View Financials &amp; Analyst Memo</span>
                 <span aria-hidden="true">&rarr;</span>
               </button>
             </div>
@@ -555,6 +562,22 @@
 
       const reasons = (selectedIPO.top_3_reasons && selectedIPO.top_3_reasons.length > 0) ? selectedIPO.top_3_reasons : selectedIPO.decision.key_points;
       document.getElementById('modal-top3-list').innerHTML = (reasons || []).map(r => `<li>&bull; ${escapeHtml(r)}</li>`).join('');
+
+      const bw = selectedIPO.book_wisdom || {};
+      const frameworks = [
+        { name: 'Benjamin Graham (Margin of Safety)', verdict: bw.graham_verdict, text: bw.graham_rationale },
+        { name: 'Buffett & Munger (Capital Moat)', verdict: bw.buffett_verdict, text: bw.buffett_rationale },
+        { name: 'Peter Lynch (Fresh vs. OFS)', verdict: bw.lynch_verdict, text: bw.lynch_rationale },
+        { name: 'Philip Fisher (Earnings Quality)', verdict: bw.fisher_verdict, text: bw.fisher_rationale },
+        { name: 'Prof. Jay Ritter (Empirical Horizon)', verdict: bw.ritter_verdict, text: bw.ritter_rationale }
+      ];
+      document.getElementById('modal-frameworks').innerHTML = frameworks.map(fw => `
+        <div class="p-3 bg-[#f5f5f7] rounded-xl space-y-1">
+          <div class="text-[10px] font-medium text-[#6e6e73]">${escapeHtml(fw.name)}</div>
+          <div class="text-xs font-semibold text-[#1d1d1f]">${escapeHtml(fw.verdict || 'N/A')}</div>
+          ${fw.text ? `<p class="text-[11px] text-[#6e6e73] leading-relaxed">${escapeHtml(fw.text)}</p>` : ''}
+        </div>
+      `).join('');
 
       const headRow = document.getElementById('modal-fin-head');
       const body = document.getElementById('modal-fin-body');

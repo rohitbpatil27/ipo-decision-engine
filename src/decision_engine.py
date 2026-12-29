@@ -22,10 +22,10 @@ from src.models import (
 
 class DecisionEngine:
     """
-    Dual-Pillar IPO Decision Engine with Canonical Book Wisdom:
-    Integrates audited SEBI DRHP corporate fundamentals, Live Exchange Subscription Demand,
+    Dual-Pillar IPO Quantitative Research Engine with Canonical Investing Frameworks:
+    Integrates audited SEBI DRHP corporate fundamentals, Live NSE Subscription Demand,
     and empirical principles from Benjamin Graham, Peter Lynch, Prof. Jay Ritter,
-    Warren Buffett, and Philip Fisher.
+    Warren Buffett, Charlie Munger, and Philip Fisher.
     """
 
     @staticmethod
@@ -208,93 +208,98 @@ class DecisionEngine:
         wisdom.ofs_cr = ofs_cr
         wisdom.ofs_ratio_pct = ofs_ratio_pct
 
-        # 1. Peter Lynch Insider Selling & Capital Deployment Test
+        # 1. Peter Lynch Issue Structure Test (Fresh Issue vs OFS)
         if ofs_ratio_pct is not None:
             if ofs_ratio_pct >= 70.0:
-                wisdom.lynch_verdict = "Promoter Cashout Alert"
+                wisdom.lynch_verdict = "High Secondary Exit (OFS ≥ 70%)"
                 wisdom.lynch_rationale = (
-                    f"Over {ofs_ratio_pct:.0f}% of this IPO is Offer For Sale (OFS). As Peter Lynch warned in "
-                    "'One Up On Wall Street', when private equity and founders cash out heavily at the offering, "
-                    "less capital remains to grow the core business."
+                    f"{ofs_ratio_pct:.0f}% of the issue is Offer For Sale (OFS). Per Peter Lynch's framework in "
+                    "'One Up On Wall Street', heavy secondary selling means most proceeds go to exiting shareholders rather than business expansion."
                 )
             elif ofs_ratio_pct <= 35.0:
-                wisdom.lynch_verdict = "Growth Expansion Confirmed"
+                wisdom.lynch_verdict = "Growth-Focused Fresh Capital"
                 wisdom.lynch_rationale = (
-                    f"Majority ({100 - ofs_ratio_pct:.0f}%) is Fresh Capital entering company reserves for capex and debt reduction, "
-                    "meeting Lynch's classic requirement for productive business expansion."
+                    f"{100 - ofs_ratio_pct:.0f}% is Fresh Capital entering company reserves for capex, working capital, or debt reduction, "
+                    "aligning with Lynch's preference for productive capital deployment."
                 )
             else:
-                wisdom.lynch_verdict = "Balanced Allocation"
-                wisdom.lynch_rationale = "Proceeds balance secondary founder monetization with new growth equity."
+                wisdom.lynch_verdict = "Balanced Fresh + OFS Mix"
+                wisdom.lynch_rationale = "Proceeds balance secondary shareholder liquidity with fresh growth equity."
         else:
-            wisdom.lynch_verdict = "Standard Offering"
-            wisdom.lynch_rationale = "Capital allocation breakdown pending final DRHP issue apportionment."
+            wisdom.lynch_verdict = "Issue Mix Pending"
+            wisdom.lynch_rationale = "Fresh vs. OFS apportionment not yet parsed."
 
         # 2. Benjamin Graham Margin of Safety Test (The Intelligent Investor)
         pe = fundamentals.pe
         roe = fundamentals.roe or 0.0
         de = fundamentals.debt_to_equity or 0.0
+        pat_margin = fundamentals.pat_margin_pct
 
-        if pe and pe > 45.0:
-            wisdom.graham_verdict = "Speculative Valuation"
+        if (pe is not None and pe <= 0) or (pat_margin is not None and pat_margin < 0):
+            wisdom.graham_verdict = "Loss-Making / No Earnings Margin"
             wisdom.graham_rationale = (
-                f"P/E multiple of {pe}x breaches Benjamin Graham's margin of safety. Graham observed that sellers choose IPO timing "
-                "to capitalize on bull-market euphoria. Without massive sustained earnings expansion, downside risk is heightened."
+                f"Negative trailing earnings (P/E: {pe or 'N/A'}x) provide no earnings-based Margin of Safety under Benjamin Graham's defensive criteria."
             )
-        elif pe and pe <= 22.0 and de <= 0.8:
-            wisdom.graham_verdict = "Strong Margin of Safety"
+        elif pe and pe > 45.0:
+            wisdom.graham_verdict = "Rich Valuation (Low Margin of Safety)"
             wisdom.graham_rationale = (
-                f"Attractive issue pricing at {pe}x P/E with conservative balance sheet leverage (D/E: {de}). "
-                "Satisfies Graham's value requirements for defensive investors."
+                f"P/E multiple of {pe}x leaves a thin Benjamin Graham margin of safety, pricing in sustained high earnings growth."
+            )
+        elif pe and 0 < pe <= 22.0 and de <= 0.8:
+            wisdom.graham_verdict = "Attractive Valuation & Low Leverage"
+            wisdom.graham_rationale = (
+                f"Priced at {pe}x P/E with conservative balance sheet leverage (D/E: {de}), aligning with Graham's defensive value criteria."
             )
         else:
-            wisdom.graham_verdict = "Fair Market Valuation"
-            wisdom.graham_rationale = f"Valuation ({pe or 'N/A'}x P/E) aligns with historical industry sector medians."
+            wisdom.graham_verdict = "Fair / Sector-Inline Valuation"
+            wisdom.graham_rationale = f"Valuation ({pe or 'N/A'}x P/E) sits near broad market and sector medians."
 
-        # 3. Prof. Jay Ritter Empirical Performance & Exit Discipline
+        # 3. Prof. Jay Ritter Empirical Performance & Horizon Research
         sub = hype.subscription_times or 0.0
         if sub >= SUB_VERY_HIGH_THRESHOLD and not fundamentals.is_strong:
-            wisdom.ritter_verdict = "Mandatory Day-1 Exit"
+            wisdom.ritter_verdict = "Short-Term Momentum Skew"
             wisdom.ritter_rationale = (
-                "Prof. Jay Ritter's 40 years of empirical IPO data shows heavily oversubscribed IPOs with weak underlying financials underperform "
-                "the broad market by 15-20% over 3 years. Strategy: Harvest the initial listing pop on Day 1; do NOT get trapped holding."
+                "Prof. Jay Ritter's empirical IPO studies show heavily oversubscribed issues with weak underlying financials historically "
+                "underperform broad market indices by 15-20% over 3-year holding periods."
             )
         elif fundamentals.is_strong and sub >= SUB_HIGH_THRESHOLD:
-            wisdom.ritter_verdict = "Dual Strategy Qualified"
+            wisdom.ritter_verdict = "Strong Quality + Liquidity"
             wisdom.ritter_rationale = (
-                "Empirically rare issue combining genuine return on capital with strong exchange subscription liquidity. "
-                "Safe for either an opening day profit-booking or multi-year wealth compounding."
+                "Combines above-threshold capital efficiency with strong exchange subscription demand—empirically stronger across both short and multi-year horizons."
             )
         else:
-            wisdom.ritter_verdict = "Subdued Listing Probability"
+            wisdom.ritter_verdict = "Muted Short-Term Momentum"
             wisdom.ritter_rationale = (
-                "Empirical data shows issues with modest subscription demand rarely produce significant short-term listing momentum."
+                "Empirical IPO data indicates issues with modest subscription demand rarely generate sharp initial listing pops."
             )
 
         # 4. Warren Buffett & Charlie Munger Capital Efficiency Test
         roce = fundamentals.roce or 0.0
         if roce >= 15.0 and roe >= 15.0 and de <= 0.6:
-            wisdom.buffett_verdict = "Economic Moat Certified"
+            wisdom.buffett_verdict = "High Capital Efficiency Moat"
             wisdom.buffett_rationale = (
-                f"Generates exceptional returns on capital (ROCE: {roce}%, ROE: {roe}%) without relying on debt leverage. "
-                "Satisfies Buffett & Munger's criteria for durable competitive economic moats."
+                f"Generates strong returns on capital (ROCE: {roce}%, ROE: {roe}%) with low debt (D/E: {de}), "
+                "consistent with Buffett & Munger's economic moat criteria."
             )
-        elif roce > 0 and (roce < 10.0 or de > 1.2):
-            wisdom.buffett_verdict = "Weak Economic Moat"
+        elif (roce > 0 and roce < 10.0) or de > 1.2:
+            wisdom.buffett_verdict = "Capital-Intensive / Leveraged"
             wisdom.buffett_rationale = (
-                "Sub-par capital efficiency or high debt reliance fails the Berkshire Hathaway quality screen."
+                "Sub-10% ROCE or elevated leverage (D/E > 1.2) falls short of Berkshire-style capital efficiency benchmarks."
             )
         else:
-            wisdom.buffett_verdict = "Moderate Moat"
-            wisdom.buffett_rationale = "Satisfactory return ratios consistent with standard operational cycles."
+            wisdom.buffett_verdict = "Moderate Capital Efficiency"
+            wisdom.buffett_rationale = "Return ratios are satisfactory and consistent with standard industry cycles."
 
         # 5. Philip Fisher Earnings Quality Check
         if fundamentals.pat_growth_yoy and fundamentals.pat_growth_yoy > 15.0 and fundamentals.pat_margin_pct and fundamentals.pat_margin_pct > 10.0:
-            wisdom.fisher_verdict = "High Growth Durability"
-            wisdom.fisher_rationale = "Organic earnings acceleration and double-digit profit margins confirm Fisher-grade growth quality."
+            wisdom.fisher_verdict = "Expanding High-Margin Earnings"
+            wisdom.fisher_rationale = "Double-digit PAT margins alongside >15% earnings growth reflect Fisher-grade earnings durability."
+        elif fundamentals.pat_margin_pct is not None and fundamentals.pat_margin_pct < 0:
+            wisdom.fisher_verdict = "Negative Operating Margins"
+            wisdom.fisher_rationale = "Current bottom-line losses require a clear path to operating profitability."
         else:
-            wisdom.fisher_verdict = "Moderate Growth Durability"
-            wisdom.fisher_rationale = "Growth trends require ongoing quarterly validation."
+            wisdom.fisher_verdict = "Moderate Earnings Consistency"
+            wisdom.fisher_rationale = "Earnings trajectory warrants ongoing quarterly margin tracking."
 
         return wisdom
 
@@ -377,52 +382,52 @@ class DecisionEngine:
 
         top_3 = []
 
-        # 1. APPLY for Listing Gains as well as Long Term
+        # 1. Strong Fundamentals & High Demand
         if is_strong and sub >= SUB_HIGH_THRESHOLD:
             verdict = DecisionType.APPLY_BOTH
             color = DecisionBadgeColor.GREEN
-            headline = f"Strong Buy: Robust business fundamentals reinforced by strong subscription demand ({sub_label} subscribed)."
+            headline = f"Strong Fundamentals ({f_score:.0f}/100) paired with High Exchange Demand ({sub_label} subscribed)."
             
             top_3 = [
-                f"Superior Business Health: Scored {f_score:.0f}/100 with ROE of {fundamentals.roe or 'N/A'}% and solid balance sheet.",
-                f"Strong Institutional & Retail Demand: {sub_label} subscription signals healthy post-listing liquidity.",
-                "Dual Flexibility: You can pocket immediate Day-1 listing gains or comfortably retain for compound long-term wealth."
+                f"Strong Financial Health: Scored {f_score:.0f}/100 with {fundamentals.roe or 'N/A'}% ROE and healthy balance sheet ratios.",
+                f"High Exchange Demand: {sub_label} subscription reflects broad institutional and retail participation.",
+                f"Framework Alignment: {wisdom.buffett_verdict} · {wisdom.lynch_verdict}."
             ]
 
-        # 2. APPLY only for Long Term
+        # 2. Strong Fundamentals · Moderate Demand
         elif is_strong and sub < SUB_HIGH_THRESHOLD:
             verdict = DecisionType.APPLY_LONG_TERM
             color = DecisionBadgeColor.PURPLE
-            headline = f"Long-Term Value: High corporate quality ({f_score}/100), with early or modest subscription ({sub_label})."
+            headline = f"Strong Corporate Fundamentals ({f_score:.0f}/100) with Early or Moderate Subscription ({sub_label})."
             
             top_3 = [
-                f"Resilient Fundamentals: High-quality company ({f_score:.0f}/100) with healthy return on capital.",
-                f"Fair Valuation Multiple: Sensibly priced at {fundamentals.pe or 'reasonable'}x P/E for multi-year re-rating.",
-                f"Modest Subscription ({sub_label}): Do NOT apply for short-term flips; apply exclusively for patient holding."
+                f"Resilient Fundamentals: Scored {f_score:.0f}/100 with solid return on capital (ROE {fundamentals.roe or 'N/A'}%).",
+                f"Valuation Profile: Priced at {fundamentals.pe or 'N/A'}x P/E ({wisdom.graham_verdict}).",
+                f"Moderate Subscription ({sub_label}): Empirical listing pop is muted; fundamental thesis outweighs short-term buzz."
             ]
 
-        # 3. APPLY only for Listing Gains
+        # 3. High Demand · Weak Fundamentals
         elif (not is_strong) and sub >= SUB_VERY_HIGH_THRESHOLD:
             verdict = DecisionType.APPLY_LISTING_GAINS
             color = DecisionBadgeColor.AMBER
-            headline = f"Tactical Listing Flip: Heavy oversubscription ({sub_label}) signals listing momentum, but fundamentals do not support long-term holding."
+            headline = f"Heavy Subscription ({sub_label}) despite Below-Threshold Fundamentals ({f_score:.0f}/100)."
             
             top_3 = [
-                f"Strong Subscription Demand: {sub_label} oversubscription indicates intense short-term bidding interest.",
-                "Strict Day-1 Exit Discipline: Jay Ritter rule applies — exit on listing session; do NOT hold as long-term investment.",
-                f"Weak Corporate Moat: Fundamentals scored only {f_score:.0f}/100 with debt, lower margins, or high valuation."
+                f"Elevated Bidding Demand: {sub_label} subscription signals strong short-term market interest.",
+                f"Jay Ritter Empirical Note: High-demand issues with weak financials historically lag over 3-year horizons.",
+                f"Fundamental Gaps: Scored {f_score:.0f}/100 due to leverage, margin pressure, or rich valuation."
             ]
 
-        # 4. DO NOT APPLY (AVOID)
+        # 4. Weak Fundamentals & Low Demand
         else:
             verdict = DecisionType.AVOID
             color = DecisionBadgeColor.RED
-            headline = f"Do Not Apply: Unfavorable risk-reward with weak fundamentals ({f_score}/100) and insufficient subscription demand ({sub_label})."
+            headline = f"Below-Threshold Fundamentals ({f_score:.0f}/100) and Muted Subscription Demand ({sub_label})."
             
             top_3 = [
-                f"Sub-Par Financial Health: Total score {f_score:.0f}/100 indicates below-average financial stability.",
-                f"Muted Bidding Demand: At {sub_label} subscription, there is limited institutional cushion against listing volatility.",
-                "Capital preservation priority: Conserve capital and skip this issue to bid on higher-priority IPOs."
+                f"Sub-Par Financial Score: Scored {f_score:.0f}/100 across growth, margins, capital efficiency, and leverage.",
+                f"Limited Demand Cushion: {sub_label} subscription indicates muted institutional and retail appetite.",
+                f"Key Risk Factor: {wisdom.graham_verdict} · {wisdom.lynch_verdict}."
             ]
 
         return IPODecision(

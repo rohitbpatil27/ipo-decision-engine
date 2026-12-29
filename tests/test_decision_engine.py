@@ -30,8 +30,8 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertEqual(decision.verdict, DecisionType.APPLY_BOTH)
         self.assertEqual(decision.badge_color, DecisionBadgeColor.GREEN)
         self.assertIsNotNone(decision.book_wisdom)
-        self.assertEqual(decision.book_wisdom.buffett_verdict, "Economic Moat Certified")
-        self.assertEqual(decision.book_wisdom.lynch_verdict, "Growth Expansion Confirmed")
+        self.assertEqual(decision.book_wisdom.buffett_verdict, "High Capital Efficiency Moat")
+        self.assertEqual(decision.book_wisdom.lynch_verdict, "Growth-Focused Fresh Capital")
 
     def test_case_2_apply_long_term_only(self):
         """High fundamentals (>=60) + Muted Subscription (<10x) -> Apply only for Long Term"""
@@ -57,7 +57,7 @@ class TestDecisionEngine(unittest.TestCase):
         decision = DecisionEngine.resolve_decision(fundamentals, hype, "Beta Quality Ltd")
         self.assertEqual(decision.verdict, DecisionType.APPLY_LONG_TERM)
         self.assertEqual(decision.badge_color, DecisionBadgeColor.PURPLE)
-        self.assertTrue(any("patient" in pt for pt in decision.key_points))
+        self.assertTrue(any("Moderate Subscription" in pt for pt in decision.key_points))
 
     def test_case_3_apply_listing_gains_only(self):
         """Weak fundamentals (<60) + Frenzied Subscription (>=25x) -> Apply only for Listing Gains"""
@@ -85,8 +85,8 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertEqual(decision.verdict, DecisionType.APPLY_LISTING_GAINS)
         self.assertEqual(decision.badge_color, DecisionBadgeColor.AMBER)
         # Check Jay Ritter rule and Peter Lynch rule
-        self.assertEqual(decision.book_wisdom.ritter_verdict, "Mandatory Day-1 Exit")
-        self.assertEqual(decision.book_wisdom.lynch_verdict, "Promoter Cashout Alert")
+        self.assertEqual(decision.book_wisdom.ritter_verdict, "Short-Term Momentum Skew")
+        self.assertEqual(decision.book_wisdom.lynch_verdict, "High Secondary Exit (OFS ≥ 70%)")
 
     def test_case_4_do_not_apply(self):
         """Weak fundamentals (<60) + Weak Subscription (<25x) -> Do Not Apply (Avoid)"""
@@ -112,7 +112,7 @@ class TestDecisionEngine(unittest.TestCase):
         decision = DecisionEngine.resolve_decision(fundamentals, hype, "Delta Risk Ltd")
         self.assertEqual(decision.verdict, DecisionType.AVOID)
         self.assertEqual(decision.badge_color, DecisionBadgeColor.RED)
-        self.assertTrue(any("Capital preservation" in pt for pt in decision.key_points))
+        self.assertTrue(any("Key Risk Factor" in pt for pt in decision.key_points))
 
     def test_book_wisdom_graham_valuation(self):
         """Benjamin Graham margin of safety test for high PE issues"""
@@ -124,7 +124,7 @@ class TestDecisionEngine(unittest.TestCase):
         )
         hype = DecisionEngine.evaluate_hype(subscription=10.0, price=100.0)
         wisdom = DecisionEngine.evaluate_book_wisdom(fundamentals, hype)
-        self.assertEqual(wisdom.graham_verdict, "Speculative Valuation")
+        self.assertEqual(wisdom.graham_verdict, "Rich Valuation (Low Margin of Safety)")
         self.assertIn("Benjamin Graham", wisdom.graham_rationale)
 
     def test_calculate_allotment_chance_subscription(self):

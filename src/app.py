@@ -13,8 +13,8 @@ from src.scheduler import BackgroundScheduler
 from src.models import IPODetail
 
 app = FastAPI(
-    title="IPO Decision Engine API",
-    description="Automated valuation and decision engine for Indian Mainboard IPOs",
+    title="REACH IPO Analytics API",
+    description="Automated quantitative research and financial analysis for Indian Mainboard IPOs",
     version="1.0.0"
 )
 
@@ -62,7 +62,7 @@ def _get_index_content() -> str:
 @app.get("/api/")
 def api_root():
     return {
-        "app": "IPO Decision Engine API",
+        "app": "REACH IPO Analytics API",
         "status": "online",
         "version": "1.0.0",
         "environment": "vercel-serverless" if IS_VERCEL else "standalone"
@@ -174,7 +174,7 @@ def get_system_status():
 @app.get("/", response_class=HTMLResponse)
 @app.get("/index.html", response_class=HTMLResponse)
 def serve_index():
-    """Serves the Zerodha-style IPO dashboard frontend"""
+    """Serves the REACH IPO Analytics frontend"""
     return HTMLResponse(content=_get_index_content())
 
 # Mount static frontend directory if available

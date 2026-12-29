@@ -3,10 +3,10 @@ from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 
 class DecisionType(str, Enum):
-    APPLY_BOTH = "Apply for Listing Gains as well as Long Term"
-    APPLY_LONG_TERM = "Apply only for Long Term"
-    APPLY_LISTING_GAINS = "Apply only for Listing Gains"
-    AVOID = "Do Not Apply"
+    APPLY_BOTH = "Strong Fundamentals & High Demand"
+    APPLY_LONG_TERM = "Strong Fundamentals · Moderate Demand"
+    APPLY_LISTING_GAINS = "High Demand · Weak Fundamentals"
+    AVOID = "Weak Fundamentals & Low Demand"
 
 class DecisionBadgeColor(str, Enum):
     GREEN = "green"   # Apply for Listing Gains & Long Term

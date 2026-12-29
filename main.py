@@ -15,7 +15,7 @@ from src.scraper import IPOScraper
 def run_cli_view():
     """Prints a terminal summary of currently open and upcoming mainboard IPOs and recommendations."""
     print("=" * 75)
-    print(" IPO DECISION ENGINE: MAINBOARD ADVISORY REPORT")
+    print(" IPO ANALYTICS: MAINBOARD QUANTITATIVE REPORT")
     print("=" * 75)
     storage = Storage()
     ipos = storage.get_all_ipos()
@@ -48,7 +48,7 @@ def run_cli_view():
     print("\n" + "=" * 75)
 
 def main():
-    parser = argparse.ArgumentParser(description="IPO Decision Engine & Web Advisor")
+    parser = argparse.ArgumentParser(description="REACH IPO Analytics & Research Dashboard")
     parser.add_argument("--cli", action="store_true", help="Print decisions in terminal and exit")
     parser.add_argument("--host", default="127.0.0.1", help="Host address")
     parser.add_argument("--port", type=int, default=8000, help="Port number")
