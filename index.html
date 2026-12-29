@@ -3,194 +3,240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Straightforward Indian Mainboard IPO recommendations powered by SEBI DRHP fundamentals and live exchange subscription tallies." />
-  <meta name="theme-color" content="#2563eb" />
-  <title>IPO Advisor | Straightforward Mainboard IPO Recommendations</title>
+  <meta name="description" content="REACH IPO Advisor — Simple, unbiased Indian Mainboard IPO recommendations powered by official NSE India & SEBI DRHP disclosures." />
+  <meta name="theme-color" content="#f5f5f7" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23000'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='36' fill='%23fff'%3ER%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
+  <title>IPO Advisor — by REACH</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'sans-serif'],
           }
         }
       }
     }
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; color: #222222; }
-    .badge-green { background-color: #ebfbee; color: #2b8a3e; border: 1px solid #d3f9d8; }
-    .badge-purple { background-color: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
-    .badge-amber { background-color: #fff8e1; color: #b78103; border: 1px solid #ffe082; }
-    .badge-red { background-color: #fff5f5; color: #c92a2a; border: 1px solid #ffe3e3; }
+    :root {
+      --bg-canvas: #f5f5f7;
+      --bg-card: #ffffff;
+      --ink-primary: #1d1d1f;
+      --ink-secondary: #6e6e73;
+      --ink-tertiary: #86868b;
+      --border-subtle: rgba(0, 0, 0, 0.06);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
     .card-ipo {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.02);
+      transition: transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
     .card-ipo:hover {
-      border-color: #cbd5e1;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 12px 28px rgba(0, 0, 0, 0.04);
     }
-    .tab-active {
-      color: #387ed1 !important;
-      border-bottom: 2px solid #387ed1 !important;
-      font-weight: 600;
+    .badge-green { background-color: #e8f8ed; color: #1a7f37; }
+    .badge-purple { background-color: #f3ecff; color: #6e36b7; }
+    .badge-amber { background-color: #fff6e0; color: #9a6700; }
+    .badge-red { background-color: #ffebe9; color: #cf222e; }
+    .seg-btn {
+      color: var(--ink-secondary);
+      transition: all 0.18s ease;
     }
+    .seg-btn[aria-selected="true"] {
+      background-color: #ffffff;
+      color: var(--ink-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
     dialog:modal {
       overscroll-behavior: contain;
     }
     dialog::backdrop {
-      background: rgba(0, 0, 0, 0.4);
+      background: rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(4px);
       overflow: hidden;
       overscroll-behavior: contain;
     }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .is-spinning { animation: spin-slow 0.9s linear infinite; }
   </style>
 </head>
-<body class="min-h-screen antialiased flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Top Disclaimer Strip -->
-  <div class="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-[11px] text-amber-900">
-    <div class="max-w-5xl mx-auto flex items-center justify-between">
-      <span><strong>Educational Research Only:</strong> Not SEBI-registered investment advice. IPOs involve market risk. Data sourced from official NSE India &amp; SEBI DRHP disclosures.</span>
-      <span id="last-updated-text" aria-live="polite" class="text-amber-800/80 hidden sm:inline text-[10px]">Updated today</span>
-    </div>
-  </div>
-
-  <!-- Minimalist Navbar -->
-  <header class="bg-white border-b border-gray-200">
-    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+  <!-- Sticky Frosted Navbar -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-black/[0.06]">
+    <div class="max-w-4xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <a href="/" class="flex items-center gap-2">
-          <div class="w-6 h-6 rounded bg-blue-600 flex items-center justify-center text-white text-xs font-bold">
-            K
-          </div>
-          <span class="text-base font-bold text-gray-900">IPO Advisor</span>
+        <!-- REACH Wordmark SVG -->
+        <a href="/" class="flex items-center gap-2.5 group" aria-label="REACH IPO Advisor Home">
+          <svg class="h-6 w-auto" viewBox="0 0 156 36" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="REACH">
+            <rect width="156" height="36" rx="4" fill="#000000"/>
+            <!-- R -->
+            <path d="M13 26V10H23.5C26.5 10 28.4 11.7 28.4 14.5C28.4 16.8 27 18.4 24.7 18.9L28.8 26H25.1L21.4 19.3H16.2V26H13ZM16.2 16.6H23C24.4 16.6 25.2 15.8 25.2 14.6C25.2 13.4 24.4 12.7 23 12.7H16.2V16.6Z" fill="#FFFFFF"/>
+            <!-- E -->
+            <path d="M35.5 26V10H48.5V12.8H38.7V16.5H47.3V19.2H38.7V23.2H48.7V26H35.5Z" fill="#FFFFFF"/>
+            <!-- A with signature upward chevron -->
+            <path d="M54.2 26L62.1 10H65.7L73.6 26H70L68.2 22.1L63.9 19.8L59.6 22.1L57.8 26H54.2ZM60.9 19.3L63.9 17.7L66.9 19.3L63.9 13.1L60.9 19.3Z" fill="#FFFFFF"/>
+            <!-- C -->
+            <path d="M87.4 26.3C82.1 26.3 78.6 23 78.6 18C78.6 13 82.1 9.7 87.4 9.7C91.5 9.7 94.3 11.6 95.3 14.8H91.9C91.2 13.3 89.6 12.5 87.4 12.5C84 12.5 81.9 14.6 81.9 18C81.9 21.4 84 23.5 87.4 23.5C89.7 23.5 91.3 22.6 92 21H95.4C94.4 24.4 91.5 26.3 87.4 26.3Z" fill="#FFFFFF"/>
+            <!-- H -->
+            <path d="M102.2 26V10H105.4V16.5H114.2V10H117.4V26H114.2V19.3H105.4V26H102.2Z" fill="#FFFFFF"/>
+            <!-- Subtle dot accent -->
+            <circle cx="131" cy="18" r="2.2" fill="#FFFFFF" fill-opacity="0.45"/>
+            <text x="142" y="21.5" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.85" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" font-weight="600" letter-spacing="0.06em">IPO</text>
+          </svg>
         </a>
-        <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200">Mainboard Only</span>
+        <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-black/10">
+          <span class="text-[13px] font-medium text-[#1d1d1f] tracking-tight">Mainboard Advisor</span>
+        </div>
       </div>
 
       <div class="flex items-center gap-3">
-        <button type="button" id="refresh-btn" onclick="triggerRefresh()" class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded text-xs font-medium transition-colors">
-          <i id="refresh-icon" class="fa-solid fa-rotate text-[11px]" aria-hidden="true"></i>
-          <span>Sync Live</span>
+        <span id="last-updated-text" aria-live="polite" class="hidden md:inline text-[11px] text-[#86868b] tabular-nums">Live</span>
+        <button type="button" id="refresh-btn" onclick="triggerRefresh()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1d1d1f] hover:bg-black disabled:opacity-50 text-white rounded-full text-xs font-medium transition-all">
+          <svg id="refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          <span>Sync</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Clean Tabs & Filter -->
-  <div class="bg-white border-b border-gray-200">
-    <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row md:items-center justify-between gap-2">
-      <!-- Tabs -->
-      <nav class="flex space-x-6 text-xs" role="tablist" aria-label="IPO Status Filter">
-        <button type="button" role="tab" aria-selected="true" onclick="setStatusFilter('OPEN')" id="tab-open" class="py-3 px-1 border-b-2 font-medium tab-active transition-colors flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-green-500" aria-hidden="true"></span>
-          <span>Currently Open (<span id="count-tab-open">0</span>)</span>
-        </button>
-        <button type="button" role="tab" aria-selected="false" onclick="setStatusFilter('UPCOMING')" id="tab-upcoming" class="py-3 px-1 border-b-2 font-medium border-transparent text-gray-500 hover:text-gray-700 transition-colors">
-          Upcoming (<span id="count-tab-upcoming">0</span>)
-        </button>
-        <button type="button" role="tab" aria-selected="false" onclick="setStatusFilter('ALL')" id="tab-all" class="py-3 px-1 border-b-2 font-medium border-transparent text-gray-500 hover:text-gray-700 transition-colors">
-          All Mainboard (<span id="count-tab-all">0</span>)
-        </button>
-      </nav>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl mx-auto px-5 py-8 w-full space-y-6">
 
-      <!-- Sort & Search -->
-      <div class="py-2 flex items-center gap-2">
-        <div class="flex items-center gap-1.5 shrink-0">
-          <label for="sort-select" class="text-[11px] font-semibold text-gray-500">Sort:</label>
-          <select id="sort-select" onchange="onSortChange()" class="bg-gray-50 border border-gray-200 rounded px-2 py-1 text-xs text-gray-800 font-medium focus:bg-white focus:outline-none focus:border-blue-500 cursor-pointer">
-            <option value="date" selected>Date (Closing Earliest)</option>
-            <option value="priority">Priority Rank (#1 to #10)</option>
-            <option value="sub">Subscription (Highest First)</option>
-            <option value="score_desc">Fundamental Score (Highest First)</option>
-          </select>
+    <!-- Minimal Hero + Controls -->
+    <div class="flex flex-col gap-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h1 class="text-2xl sm:text-[28px] font-semibold tracking-tight text-[#1d1d1f] leading-tight">Mainboard IPOs</h1>
+          <p class="text-[13px] text-[#6e6e73] mt-1">Clear verdicts from official NSE subscription &amp; SEBI DRHP fundamentals.</p>
         </div>
-        <label for="search-input" class="sr-only">Search company</label>
-        <input type="text" id="search-input" oninput="renderCards()" placeholder="Search company..." class="w-full sm:w-40 bg-gray-50 border border-gray-200 rounded px-2.5 py-1 text-xs text-gray-800 focus:bg-white focus:outline-none focus:border-blue-500" />
+      </div>
+
+      <!-- Segmented Control + Sort & Search -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <nav class="inline-flex p-1 bg-black/[0.05] rounded-xl self-start" role="tablist" aria-label="IPO Status Filter">
+          <button type="button" role="tab" aria-selected="true" onclick="setStatusFilter('OPEN')" id="tab-open" class="seg-btn px-3.5 py-1.5 rounded-[9px] text-xs font-medium flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1a7f37]" aria-hidden="true"></span>
+            <span>Open (<span id="count-tab-open" class="tabular-nums">0</span>)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" onclick="setStatusFilter('UPCOMING')" id="tab-upcoming" class="seg-btn px-3.5 py-1.5 rounded-[9px] text-xs font-medium">
+            Upcoming (<span id="count-tab-upcoming" class="tabular-nums">0</span>)
+          </button>
+          <button type="button" role="tab" aria-selected="false" onclick="setStatusFilter('ALL')" id="tab-all" class="seg-btn px-3.5 py-1.5 rounded-[9px] text-xs font-medium">
+            All (<span id="count-tab-all" class="tabular-nums">0</span>)
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <label for="sort-select" class="sr-only">Sort IPOs</label>
+          <select id="sort-select" onchange="onSortChange()" class="bg-white border border-black/[0.08] rounded-xl px-3 py-1.5 text-xs text-[#1d1d1f] font-medium focus:outline-none focus:ring-2 focus:ring-black/15 cursor-pointer">
+            <option value="date" selected>Sort: Closing Soon</option>
+            <option value="priority">Sort: Priority Rank</option>
+            <option value="sub">Sort: Subscription</option>
+            <option value="score_desc">Sort: Fundamentals</option>
+          </select>
+
+          <label for="search-input" class="sr-only">Search company</label>
+          <div class="relative flex-1 sm:w-44">
+            <input type="text" id="search-input" oninput="renderCards()" placeholder="Search..." class="w-full bg-white border border-black/[0.08] rounded-xl px-3 py-1.5 text-xs text-[#1d1d1f] placeholder-[#86868b] focus:outline-none focus:ring-2 focus:ring-black/15" />
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-5xl mx-auto px-4 py-6 w-full space-y-4">
-
-    <!-- Simple Instructions -->
-    <div class="flex items-center justify-between text-xs text-gray-500 pb-1">
-      <span>Sorted by <strong>Date (closing soonest first)</strong>. Each IPO displays its <strong>Priority Rank (#1, #2...)</strong> for capital allocation.</span>
-      <span class="text-[11px] text-gray-400">Strictly DRHP fundamentals + Live NSE Subscription</span>
-    </div>
-
-    <!-- Cards List Container -->
-    <div id="cards-container" aria-live="polite" class="space-y-3.5">
-      <!-- Cards injected via JS -->
-    </div>
+    <!-- Cards Container -->
+    <div id="cards-container" aria-live="polite" class="space-y-4"></div>
 
     <!-- Empty State -->
-    <div id="empty-state" class="hidden bg-white border border-gray-200 p-10 text-center rounded-lg">
-      <p class="text-xs text-gray-500">No Mainboard IPOs found in this category.</p>
+    <div id="empty-state" class="hidden card-ipo p-12 text-center">
+      <p class="text-sm font-medium text-[#1d1d1f]">No Mainboard IPOs in this view</p>
+      <p class="text-xs text-[#6e6e73] mt-1">Switch tabs or tap Sync to check for new listings.</p>
     </div>
 
   </main>
 
-  <!-- Detailed DRHP Financials Modal -->
-  <dialog id="detail-modal" closedby="any" aria-labelledby="modal-company-name" class="m-auto bg-white border border-gray-200 w-[calc(100%-2rem)] max-w-2xl rounded-lg max-h-[90vh] shadow-xl overflow-hidden p-0">
-    <div class="flex flex-col max-h-[90vh]">
-      <!-- Modal Header -->
-      <div class="px-5 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+  <!-- Native DRHP Financials Modal -->
+  <dialog id="detail-modal" closedby="any" aria-labelledby="modal-company-name" class="m-auto bg-white border border-black/[0.08] w-[calc(100%-2rem)] max-w-2xl rounded-2xl max-h-[88vh] shadow-2xl overflow-hidden p-0">
+    <div class="flex flex-col max-h-[88vh]">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#f5f5f7]/60">
         <div>
-          <h2 id="modal-company-name" class="text-sm font-bold text-gray-900">Company Details</h2>
-          <p id="modal-dates" class="text-[11px] text-gray-500">Bidding: --</p>
+          <h2 id="modal-company-name" class="text-base font-semibold text-[#1d1d1f] tracking-tight">Company Details</h2>
+          <p id="modal-dates" class="text-xs text-[#6e6e73] mt-0.5 tabular-nums">Bidding: --</p>
         </div>
-        <button type="button" id="modal-close-btn" aria-label="Close modal" autofocus onclick="closeModal()" class="text-gray-400 hover:text-gray-700 p-1">
-          <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+        <button type="button" id="modal-close-btn" aria-label="Close modal" autofocus onclick="closeModal()" class="w-7 h-7 rounded-full bg-black/[0.05] hover:bg-black/[0.1] text-[#1d1d1f] flex items-center justify-center transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
         </button>
       </div>
 
-      <!-- Modal Body -->
-      <div class="p-5 overflow-y-auto space-y-4 text-xs text-gray-700 flex-1">
-        
-        <!-- Summary Points -->
-        <div class="p-3 bg-gray-50 border border-gray-200 rounded space-y-1.5">
-          <span class="font-bold text-gray-900 block text-xs">Top 3 Decision Reasons:</span>
-          <ul id="modal-top3-list" class="space-y-1 text-gray-700"></ul>
+      <div class="p-6 overflow-y-auto space-y-5 text-xs text-[#1d1d1f] flex-1">
+        <div class="p-4 bg-[#f5f5f7] rounded-xl space-y-2">
+          <span class="font-semibold text-[#1d1d1f] block text-xs">Key Decision Factors</span>
+          <ul id="modal-top3-list" class="space-y-1.5 text-[#6e6e73]"></ul>
         </div>
 
-        <!-- SEBI DRHP Financials Table -->
-        <div class="space-y-1.5">
-          <span class="font-bold text-gray-900 block text-xs">SEBI DRHP Financial Disclosures (in ₹ Crores):</span>
-          <div class="overflow-x-auto border border-gray-200 rounded">
+        <div class="space-y-2">
+          <span class="font-semibold text-[#1d1d1f] block text-xs">SEBI DRHP Financials (₹ Crores)</span>
+          <div class="overflow-x-auto border border-black/[0.06] rounded-xl">
             <table class="w-full text-left text-xs border-collapse">
-              <thead class="bg-gray-50 text-[11px] font-semibold text-gray-600">
+              <thead class="bg-[#f5f5f7] text-[11px] font-medium text-[#6e6e73]">
                 <tr id="modal-fin-head">
-                  <th class="py-2 px-3">Metric</th>
+                  <th class="py-2.5 px-3.5">Metric</th>
                 </tr>
               </thead>
-              <tbody id="modal-fin-body" class="divide-y divide-gray-100 font-mono text-[11px]"></tbody>
+              <tbody id="modal-fin-body" class="divide-y divide-black/[0.05] tabular-nums text-xs"></tbody>
             </table>
           </div>
         </div>
-
       </div>
 
-      <!-- Modal Footer -->
-      <div class="px-5 py-2.5 border-t border-gray-200 bg-gray-50 flex items-center justify-end">
-        <button type="button" onclick="closeModal()" class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded text-xs font-medium">
-          Close
+      <div class="px-6 py-3 border-t border-black/[0.06] bg-[#f5f5f7]/60 flex items-center justify-end">
+        <button type="button" onclick="closeModal()" class="px-4 py-1.5 bg-[#1d1d1f] hover:bg-black text-white rounded-full text-xs font-medium transition-colors">
+          Done
         </button>
       </div>
     </div>
   </dialog>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-400 mt-auto">
-    <div class="max-w-5xl mx-auto px-4">
-      IPO Advisor &bull; Simple, Unbiased, Mathematical Recommendations &bull; SMEs Excluded
+  <!-- Minimal REACH Footer -->
+  <footer class="border-t border-black/[0.06] py-6 mt-auto bg-white/60">
+    <div class="max-w-4xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#86868b]">
+      <div class="flex items-center gap-2">
+        <svg class="h-4 w-auto opacity-85" viewBox="0 0 120 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="REACH">
+          <rect width="120" height="28" rx="3" fill="#1d1d1f"/>
+          <path d="M11 20.5V7.5H19.2C21.5 7.5 23 8.9 23 11.1C23 12.9 21.9 14.2 20.1 14.6L23.3 20.5H20.4L17.5 15H13.5V20.5H11ZM13.5 12.8H18.8C19.9 12.8 20.5 12.2 20.5 11.2C20.5 10.2 19.9 9.7 18.8 9.7H13.5V12.8Z" fill="#fff"/>
+          <path d="M29 20.5V7.5H39.2V9.7H31.5V12.7H38.3V14.9H31.5V18.3H39.4V20.5H29Z" fill="#fff"/>
+          <path d="M44 20.5L50.3 7.5H53.1L59.4 20.5H56.5L55.1 17.4L51.7 15.6L48.3 17.4L46.9 20.5H44ZM49.3 15.2L51.7 13.9L54.1 15.2L51.7 10.2L49.3 15.2Z" fill="#fff"/>
+          <path d="M70.6 20.7C66.4 20.7 63.6 18 63.6 14C63.6 10 66.4 7.3 70.6 7.3C73.9 7.3 76.1 8.8 76.9 11.4H74.2C73.6 10.2 72.4 9.5 70.6 9.5C67.9 9.5 66.2 11.2 66.2 14C66.2 16.8 67.9 18.5 70.6 18.5C72.4 18.5 73.7 17.8 74.3 16.5H77C76.2 19.2 73.9 20.7 70.6 20.7Z" fill="#fff"/>
+          <path d="M82.4 20.5V7.5H84.9V12.8H92V7.5H94.5V20.5H92V15H84.9V20.5H82.4Z" fill="#fff"/>
+        </svg>
+        <span>A REACH Application</span>
+      </div>
+      <span>Educational research only &bull; Not SEBI-registered advice &bull; NSE India &amp; SEBI DRHP</span>
     </div>
   </footer>
 
@@ -226,8 +272,8 @@
         renderCards();
       } catch (e) {
         console.error("Failed to load IPOs:", e);
-        const container = document.getElementById('cards-container');
-        container.innerHTML = '<div class="bg-red-50 border border-red-200 text-red-700 text-xs p-4 rounded-lg">Unable to load IPO data right now. Please click <strong>Sync Live</strong> or refresh the page.</div>';
+        document.getElementById('cards-container').innerHTML =
+          '<div class="card-ipo p-6 text-xs text-[#cf222e]">Unable to load IPO data right now. Please tap <strong>Sync</strong> or refresh.</div>';
       }
     }
 
@@ -240,16 +286,15 @@
       try {
         const res = await fetch('/api/status');
         const data = await res.json();
-        const updatedTxt = data.last_updated ? `Updated: ${data.last_updated}` : 'Live online';
+        const updatedTxt = data.last_updated ? `Updated ${data.last_updated.slice(5, 16)}` : 'Live';
         document.getElementById('last-updated-text').textContent = updatedTxt;
 
         if (data.is_syncing) {
-          document.getElementById('refresh-icon').classList.add('fa-spin');
+          document.getElementById('refresh-icon').classList.add('is-spinning');
         } else {
-          document.getElementById('refresh-icon').classList.remove('fa-spin');
+          document.getElementById('refresh-icon').classList.remove('is-spinning');
         }
 
-        // Auto-refresh if data is older than 4 hours
         if (data.last_updated && !data.is_syncing && !window._hasAutoRefreshed) {
           try {
             const lastDate = new Date(data.last_updated.replace(' ', 'T'));
@@ -270,7 +315,7 @@
       const icon = document.getElementById('refresh-icon');
       btn.disabled = true;
       btn.setAttribute('aria-busy', 'true');
-      icon.classList.add('fa-spin');
+      icon.classList.add('is-spinning');
       try {
         const res = await fetch('/api/refresh', { method: 'POST' });
         const payload = await res.json().catch(() => ({}));
@@ -287,7 +332,7 @@
       } catch (e) {
         console.error("Refresh failed:", e);
       } finally {
-        icon.classList.remove('fa-spin');
+        icon.classList.remove('is-spinning');
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
       }
@@ -297,13 +342,7 @@
       currentFilter = status;
       ['open', 'upcoming', 'all'].forEach(s => {
         const btn = document.getElementById(`tab-${s}`);
-        const isSelected = s.toUpperCase() === status;
-        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-        if (isSelected) {
-          btn.className = "py-3 px-1 border-b-2 font-medium tab-active transition-colors flex items-center gap-1.5";
-        } else {
-          btn.className = "py-3 px-1 border-b-2 font-medium border-transparent text-gray-500 hover:text-gray-700 transition-colors flex items-center gap-1.5";
-        }
+        btn.setAttribute('aria-selected', s.toUpperCase() === status ? 'true' : 'false');
       });
       renderCards();
     }
@@ -311,7 +350,6 @@
     function updateStats() {
       const openCount = allIPOs.filter(x => x.status === 'OPEN').length;
       const upcomingCount = allIPOs.filter(x => x.status === 'UPCOMING').length;
-
       document.getElementById('count-tab-open').textContent = openCount;
       document.getElementById('count-tab-upcoming').textContent = upcomingCount;
       document.getElementById('count-tab-all').textContent = allIPOs.length;
@@ -340,17 +378,14 @@
         filtered = filtered.filter(x => x.name.toLowerCase().includes(query));
       }
 
-      // Sort according to currentSort
       if (currentSort === 'date') {
         filtered.sort((a, b) => {
           const statusOrderA = a.status === 'OPEN' ? 0 : (a.status === 'UPCOMING' ? 1 : 2);
           const statusOrderB = b.status === 'OPEN' ? 0 : (b.status === 'UPCOMING' ? 1 : 2);
           if (statusOrderA !== statusOrderB) return statusOrderA - statusOrderB;
-          
           const dateA = (a.status === 'OPEN' ? a.close_date : a.open_date) || '9999-99-99';
           const dateB = (b.status === 'OPEN' ? b.close_date : b.open_date) || '9999-99-99';
           if (dateA !== dateB) return dateA.localeCompare(dateB);
-          
           return (a.priority_rank || 999) - (b.priority_rank || 999);
         });
       } else if (currentSort === 'priority') {
@@ -376,7 +411,7 @@
 
       filtered.forEach((ipo, index) => {
         const card = document.createElement('article');
-        card.className = "card-ipo p-4 bg-white";
+        card.className = "card-ipo p-5 sm:p-6";
 
         const badgeClass = getBadgeClass(ipo.decision.badge_color);
         const rank = ipo.priority_rank || (index + 1);
@@ -388,93 +423,73 @@
           ipo.hype?.retail_sub != null ? `Retail ${Number(ipo.hype.retail_sub).toFixed(1)}x` : null
         ].filter(Boolean).join(' · ');
         const subDisplay = (subTimes != null && subTimes > 0)
-          ? `${Number(subTimes).toFixed(2)}x (${escapeHtml(demandLevel)})${subBreakdown ? ` <span class="font-normal text-gray-500">[${escapeHtml(subBreakdown)}]</span>` : ''}`
+          ? `${Number(subTimes).toFixed(2)}x · ${escapeHtml(demandLevel)}${subBreakdown ? `<span class="block text-[11px] font-normal text-[#6e6e73] mt-0.5">${escapeHtml(subBreakdown)}</span>` : ''}`
           : escapeHtml(demandLevel);
         const isAvoid = (ipo.decision.badge_color === 'red');
 
-        // Date Urgency Badge
         let dateBadge = '';
         if (ipo.status === 'OPEN') {
           if (ipo.close_date === todayStr) {
-            dateBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700 border border-red-200 uppercase tracking-wide shrink-0"><i class="fa-solid fa-clock mr-1" aria-hidden="true"></i>Closes Today</span>`;
+            dateBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#ffebe9] text-[#cf222e]">Closes Today</span>`;
           } else if (ipo.close_date === tomorrowStr) {
-            dateBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200 shrink-0"><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>Closes Tomorrow</span>`;
+            dateBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#fff6e0] text-[#9a6700]">Closes Tomorrow</span>`;
           } else {
-            dateBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-700 border border-gray-200 shrink-0">Closes ${escapeHtml(ipo.close_date || 'TBD')}</span>`;
+            dateBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f5f5f7] text-[#6e6e73]">Closes ${escapeHtml(ipo.close_date || 'TBD')}</span>`;
           }
         } else if (ipo.status === 'UPCOMING') {
-          dateBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200 shrink-0">Opens ${escapeHtml(ipo.open_date || 'TBD')}</span>`;
+          dateBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#eef6ff] text-[#0969da]">Opens ${escapeHtml(ipo.open_date || 'TBD')}</span>`;
         }
 
-        // Top 3 reasons
         const reasons = (ipo.top_3_reasons && ipo.top_3_reasons.length > 0) ? ipo.top_3_reasons : ipo.decision.key_points;
         const reasonsList = (reasons || []).slice(0, 3).map((r) => {
-          const icon = isAvoid 
-            ? '<i class="fa-solid fa-circle-xmark text-red-500 text-[11px] mt-0.5 shrink-0" aria-hidden="true"></i>'
-            : '<i class="fa-solid fa-circle-check text-green-600 text-[11px] mt-0.5 shrink-0" aria-hidden="true"></i>';
-          return `<li class="flex items-start gap-2 text-xs text-gray-700">
-                    ${icon}
-                    <span>${escapeHtml(r)}</span>
-                  </li>`;
+          const icon = isAvoid
+            ? '<span class="w-1.5 h-1.5 rounded-full bg-[#cf222e] mt-1.5 shrink-0" aria-hidden="true"></span>'
+            : '<span class="w-1.5 h-1.5 rounded-full bg-[#1a7f37] mt-1.5 shrink-0" aria-hidden="true"></span>';
+          return `<li class="flex items-start gap-2.5 text-[13px] text-[#1d1d1f]/85 leading-relaxed">${icon}<span>${escapeHtml(r)}</span></li>`;
         }).join('');
 
         const allotmentChance = ipo.allotment_chance || ipo.decision.allotment_chance || "Awaiting bid data";
 
         card.innerHTML = `
-          <div class="space-y-3">
-            <!-- Header Row: Priority Rank + Date Badge + Company Name + Verdict Badge -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-2.5">
-              <div class="flex items-center gap-2.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded bg-gray-900 text-white font-bold text-xs shrink-0" title="Investment Quality Priority Rank">
-                  Rank #${rank}
-                </span>
-                ${dateBadge}
-                <div>
-                  <h2 class="text-sm font-bold text-gray-900 tracking-tight">${escapeHtml(ipo.name)}</h2>
-                  <div class="text-[11px] text-gray-500">
-                    Price: <strong>₹${escapeHtml(ipo.price || 'TBD')}</strong> &bull; 
-                    Lot: <strong>${escapeHtml(ipo.lot_size || '--')} shs</strong> &bull; 
-                    Closes: <strong>${escapeHtml(ipo.close_date || 'TBD')}</strong>
-                  </div>
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full bg-[#1d1d1f] text-white font-semibold text-[11px] tabular-nums">#${rank}</span>
+                  ${dateBadge}
                 </div>
+                <h2 class="text-[17px] font-semibold text-[#1d1d1f] tracking-tight pt-0.5">${escapeHtml(ipo.name)}</h2>
+                <p class="text-xs text-[#6e6e73] tabular-nums">
+                  ${escapeHtml(ipo.price_band || (ipo.price ? `₹${ipo.price}` : 'TBD'))} &middot;
+                  Lot ${escapeHtml(ipo.lot_size || '--')} &middot;
+                  Score ${Number(ipo.fundamentals?.total_score || 0).toFixed(0)}/100
+                </p>
               </div>
 
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs px-2.5 py-1 rounded font-semibold ${badgeClass}">
-                  ${escapeHtml(ipo.decision.verdict)}
-                </span>
-              </div>
-            </div>
-
-            <!-- Allotment Chance & Live Subscription Banner -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-gray-50 p-2.5 rounded border border-gray-100">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-gray-500 font-medium">Allotment Chance:</span>
-                <span class="font-bold text-gray-900">${escapeHtml(allotmentChance)}</span>
-              </div>
-              <div class="flex items-center gap-2 sm:justify-end">
-                <span class="text-gray-500 font-medium">Live Subscription:</span>
-                <span class="font-bold ${subTimes >= 10 ? 'text-green-700' : 'text-gray-900'}">
-                  ${subDisplay}
-                </span>
-              </div>
-            </div>
-
-            <!-- Top 3 Reasons WHY -->
-            <div class="pt-1">
-              <span class="text-[11px] font-bold text-gray-800 uppercase tracking-wider block mb-1.5">
-                ${isAvoid ? 'Top 3 Reasons to Avoid:' : 'Top 3 Reasons to Apply:'}
+              <span class="self-start text-xs px-3 py-1 rounded-full font-medium shrink-0 ${badgeClass}">
+                ${escapeHtml(ipo.decision.verdict)}
               </span>
-              <ul class="space-y-1.5">
-                ${reasonsList}
-              </ul>
             </div>
 
-            <!-- Detail Modal Trigger -->
-            <div class="pt-2 border-t border-gray-100 flex items-center justify-end">
-              <button type="button" onclick="openModal(${Number(ipo.id)})" class="text-blue-600 hover:text-blue-800 text-[11px] font-semibold flex items-center gap-1">
-                <span>View Balance Sheet & DRHP Financials</span>
-                <i class="fa-solid fa-arrow-right text-[9px]" aria-hidden="true"></i>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
+                <span class="block text-[11px] font-medium text-[#6e6e73]">Allotment Odds</span>
+                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(allotmentChance)}</span>
+              </div>
+              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
+                <span class="block text-[11px] font-medium text-[#6e6e73]">Live NSE Subscription</span>
+                <span class="block text-[13px] font-semibold ${subTimes >= 10 ? 'text-[#1a7f37]' : 'text-[#1d1d1f]'} mt-0.5 tabular-nums">${subDisplay}</span>
+              </div>
+            </div>
+
+            <ul class="space-y-1.5 pt-0.5">
+              ${reasonsList}
+            </ul>
+
+            <div class="pt-3 border-t border-black/[0.05] flex items-center justify-end">
+              <button type="button" onclick="openModal(${Number(ipo.id)})" class="text-xs font-medium text-[#0066cc] hover:underline inline-flex items-center gap-1">
+                <span>View Balance Sheet &amp; DRHP</span>
+                <span aria-hidden="true">&rarr;</span>
               </button>
             </div>
           </div>
@@ -488,48 +503,44 @@
       if (!selectedIPO) return;
 
       document.getElementById('modal-company-name').textContent = selectedIPO.name;
-      document.getElementById('modal-dates').textContent = `Bidding: ${selectedIPO.open_date || 'TBD'} to ${selectedIPO.close_date || 'TBD'} | Listing: ${selectedIPO.listing_date || 'TBD'}`;
+      document.getElementById('modal-dates').textContent = `Bidding: ${selectedIPO.open_date || 'TBD'} to ${selectedIPO.close_date || 'TBD'} · Listing: ${selectedIPO.listing_date || 'TBD'}`;
 
       const reasons = (selectedIPO.top_3_reasons && selectedIPO.top_3_reasons.length > 0) ? selectedIPO.top_3_reasons : selectedIPO.decision.key_points;
-      const reasonsList = (reasons || []).map(r => `<li class="text-xs text-gray-700">&bull; ${escapeHtml(r)}</li>`).join('');
-      document.getElementById('modal-top3-list').innerHTML = reasonsList;
+      document.getElementById('modal-top3-list').innerHTML = (reasons || []).map(r => `<li>&bull; ${escapeHtml(r)}</li>`).join('');
 
-      // Financials table
       const headRow = document.getElementById('modal-fin-head');
       const body = document.getElementById('modal-fin-body');
-      headRow.innerHTML = '<th class="py-2 px-3">Metric (₹ in Crores)</th>';
+      headRow.innerHTML = '<th class="py-2.5 px-3.5">Metric (₹ Cr)</th>';
       body.innerHTML = '';
 
       if (selectedIPO.financials && selectedIPO.financials.length > 0) {
         selectedIPO.financials.forEach(f => {
           const th = document.createElement('th');
-          th.className = 'py-2 px-3';
+          th.className = 'py-2.5 px-3.5';
           th.textContent = f.period;
           headRow.appendChild(th);
         });
 
-        const rowsConfig = [
+        [
           { label: 'Total Revenue', key: 'revenue_cr' },
           { label: 'Profit After Tax (PAT)', key: 'pat_cr' },
           { label: 'Net Worth', key: 'net_worth_cr' },
           { label: 'Total Assets', key: 'assets_cr' },
           { label: 'Borrowings', key: 'borrowing_cr' }
-        ];
-
-        rowsConfig.forEach(cfg => {
+        ].forEach(cfg => {
           const tr = document.createElement('tr');
-          let html = `<td class="py-1.5 px-3 font-semibold text-gray-700 font-sans">${escapeHtml(cfg.label)}</td>`;
+          let html = `<td class="py-2 px-3.5 font-medium text-[#1d1d1f]">${escapeHtml(cfg.label)}</td>`;
           selectedIPO.financials.forEach(f => {
             const val = f[cfg.key];
             const displayVal = val != null ? Number(val).toLocaleString('en-IN') : '--';
-            html += `<td class="py-1.5 px-3 text-gray-800">${escapeHtml(displayVal)}</td>`;
+            html += `<td class="py-2 px-3.5 text-[#6e6e73]">${escapeHtml(displayVal)}</td>`;
           });
           tr.innerHTML = html;
           body.appendChild(tr);
         });
       } else {
-        headRow.innerHTML += '<th class="py-2 px-3">Prospectus Disclosure</th>';
-        body.innerHTML = '<tr><td colspan="2" class="py-3 px-3 text-center text-gray-400">Prospectus financials parsing in progress.</td></tr>';
+        headRow.innerHTML += '<th class="py-2.5 px-3.5">Prospectus Disclosure</th>';
+        body.innerHTML = '<tr><td colspan="2" class="py-4 px-3.5 text-center text-[#86868b]">Prospectus financials parsing in progress.</td></tr>';
       }
 
       document.getElementById('detail-modal').showModal();
