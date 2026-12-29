@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from typing import Optional, List
 import os
+import time
 from pathlib import Path
 
 from src.config import FRONTEND_DIR, IS_VERCEL, BASE_DIR
@@ -20,9 +21,9 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 storage = Storage()
@@ -121,22 +122,35 @@ def get_ipo_detail(ipo_id: int):
         raise HTTPException(status_code=404, detail="IPO not found")
     return ipo
 
+_REFRESH_COOLDOWN_SECONDS = 300
+_last_refresh_ts = 0.0
+
 @app.post("/api/refresh")
 @app.post("/refresh")
 def trigger_refresh(background_tasks: BackgroundTasks):
     """
-    Triggers an immediate live scraping and re-calculation cycle online.
-    On Vercel serverless, runs synchronously so execution completes before lambda freezes.
+    Triggers a live scraping and re-calculation cycle with a 5-minute cooldown
+    to protect against abuse on public deployments.
     """
+    global _last_refresh_ts
+
     if scheduler.is_syncing:
         return {"status": "in_progress", "message": "Synchronization is already running."}
-    
+
+    now = time.monotonic()
+    if _last_refresh_ts and (now - _last_refresh_ts) < _REFRESH_COOLDOWN_SECONDS:
+        remaining = int(_REFRESH_COOLDOWN_SECONDS - (now - _last_refresh_ts))
+        return {"status": "cooldown", "message": f"Recently synced. Next refresh available in {remaining}s."}
+
+    _last_refresh_ts = now
+
     if IS_VERCEL:
         try:
             scheduler._do_sync()
             return {"status": "success", "message": "Live IPO data refresh completed."}
         except Exception as e:
-            return {"status": "error", "message": f"Sync failed: {e}"}
+            print(f"Sync failed: {e}")
+            return {"status": "error", "message": "Live sync failed. Please try again later."}
     else:
         background_tasks.add_task(scheduler._do_sync)
         return {"status": "started", "message": "Live IPO data refresh initiated."}
