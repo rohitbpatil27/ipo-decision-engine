@@ -13,7 +13,19 @@ class BackgroundScheduler:
         self.is_running = False
         self.last_run_time: Optional[str] = None
         self.next_run_time: Optional[str] = None
-        self.is_syncing = False
+        self._is_syncing = False
+        self._sync_started_at: float = 0.0
+
+    @property
+    def is_syncing(self) -> bool:
+        if self._is_syncing and self._sync_started_at and (time.monotonic() - self._sync_started_at) > 60:
+            self._is_syncing = False
+        return self._is_syncing
+
+    @is_syncing.setter
+    def is_syncing(self, value: bool):
+        self._is_syncing = value
+        self._sync_started_at = time.monotonic() if value else 0.0
 
     def start(self):
         if self.is_running:
