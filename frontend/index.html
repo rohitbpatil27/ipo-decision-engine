@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="REACH IPO Analytics — Quantitative Indian Mainboard IPO research powered by official NSE India & SEBI DRHP disclosures." />
-  <meta name="theme-color" content="#f5f5f7" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23000'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='38' fill='%23fff'%3ER%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <title>REACH — Mainboard IPO Analytics</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -15,7 +16,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', '"Inter"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
           }
         }
       }
@@ -23,60 +25,141 @@
   </script>
   <style>
     :root {
-      --bg-canvas: #f5f5f7;
-      --bg-card: #ffffff;
-      --ink-primary: #1d1d1f;
-      --ink-secondary: #6e6e73;
-      --ink-tertiary: #86868b;
-      --border-subtle: rgba(0, 0, 0, 0.06);
+      --bg-primary: #000000;
+      --bg-secondary: #0A0A0A;
+      --bg-tertiary: #121212;
+      --bg-card: #0E0E0E;
+      --bg-glass: rgba(18, 18, 18, 0.72);
+      --text-primary: #FFFFFF;
+      --text-secondary: #F5F5F5;
+      --text-muted: #AAAAAA;
+      --text-subtle: #666666;
+      --border-primary: #333333;
+      --border-secondary: #1A1A1A;
+      --glow-white: 0 0 20px rgba(255, 255, 255, 0.12), 0 0 60px rgba(255, 255, 255, 0.04);
+      --glow-btn: 0 0 15px rgba(255, 255, 255, 0.18), 0 0 40px rgba(255, 255, 255, 0.06);
+      --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
     }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--ink-primary);
-      letter-spacing: -0.011em;
+    html {
+      scroll-behavior: smooth;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    ::selection {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--text-primary);
+    }
     h1, h2, h3 {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
-      letter-spacing: -0.022em;
+      font-family: 'Outfit', sans-serif;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .hero-highlight {
+      background: linear-gradient(135deg, #ffffff 0%, #888888 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
     .glass-nav {
-      background: rgba(251, 251, 253, 0.8);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px) saturate(1.5);
+      -webkit-backdrop-filter: blur(20px) saturate(1.5);
+      border-bottom: 1px solid var(--border-secondary);
+    }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .section-label::before {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: var(--border-primary);
     }
     .card-ipo {
       background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.02);
-      transition: box-shadow 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+      border: 1px solid var(--border-secondary);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth);
+    }
+    .card-ipo::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      opacity: 0;
+      transition: opacity 0.35s var(--ease-smooth);
     }
     .card-ipo:hover {
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 12px 28px rgba(0, 0, 0, 0.04);
+      border-color: var(--border-primary);
+      box-shadow: var(--glow-white);
+      transform: translateY(-2px);
     }
-    .badge-green { background-color: #e8f8ed; color: #1a7f37; }
-    .badge-purple { background-color: #f3ecff; color: #6e36b7; }
-    .badge-amber { background-color: #fff6e0; color: #9a6700; }
-    .badge-red { background-color: #ffebe9; color: #cf222e; }
+    .card-ipo:hover::before {
+      opacity: 1;
+    }
+    .metric-tile {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-secondary);
+      border-radius: 2px;
+    }
+    .reach-btn {
+      border: 1px solid var(--border-primary);
+      background: transparent;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      transition: all 0.25s var(--ease-smooth);
+    }
+    .reach-btn:hover:not(:disabled) {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      border-color: var(--text-primary);
+      box-shadow: var(--glow-btn);
+    }
     .seg-btn {
-      color: var(--ink-secondary);
-      transition: all 0.18s ease;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: all 0.2s var(--ease-smooth);
+    }
+    .seg-btn:hover {
+      color: var(--text-primary);
     }
     .seg-btn[aria-selected="true"] {
-      background-color: #ffffff;
-      color: var(--ink-primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-color: var(--border-primary);
     }
+    .badge-green { background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.28); }
+    .badge-purple { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.28); }
+    .badge-amber { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.28); }
+    .badge-red { background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.28); }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     dialog:modal {
       overscroll-behavior: contain;
     }
     dialog::backdrop {
-      background: rgba(0, 0, 0, 0.36);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
       overflow: hidden;
       overscroll-behavior: contain;
     }
@@ -89,17 +172,17 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Sticky Frosted Navbar -->
-  <header class="sticky top-0 z-40 glass-nav border-b border-black/[0.06]">
-    <div class="max-w-4xl mx-auto px-5 h-14 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-baseline gap-2" aria-label="REACH Mainboard IPO Analytics">
-        <span class="text-[17px] font-bold tracking-[-0.03em] text-[#1d1d1f]">REACH</span>
-        <span class="text-[13px] font-normal text-[#6e6e73]">IPO Analytics</span>
+  <!-- Sticky Noir Glass Navbar -->
+  <header class="sticky top-0 z-40 glass-nav">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-baseline gap-3" aria-label="REACH Mainboard IPO Analytics">
+        <span class="font-heading text-lg font-extrabold tracking-[0.04em] text-white">REACH</span>
+        <span class="text-[11px] uppercase tracking-[0.16em] text-[#666666]">IPO Analytics</span>
       </a>
 
-      <div class="flex items-center gap-3">
-        <span id="last-updated-text" aria-live="polite" class="hidden sm:inline text-[11px] text-[#86868b] tabular-nums">Live</span>
-        <button type="button" id="refresh-btn" onclick="triggerRefresh()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1d1d1f] hover:bg-black disabled:opacity-50 text-white rounded-full text-xs font-medium transition-all">
+      <div class="flex items-center gap-4">
+        <span id="last-updated-text" aria-live="polite" class="hidden sm:inline text-[11px] text-[#666666] uppercase tracking-[0.08em] tabular-nums">Live</span>
+        <button type="button" id="refresh-btn" onclick="triggerRefresh()" class="reach-btn inline-flex items-center gap-2 px-4 py-1.5 rounded-sm text-[11px] font-semibold disabled:opacity-50">
           <svg id="refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
             <path d="M21 3v5h-5"/>
@@ -111,32 +194,33 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-4xl mx-auto px-5 py-8 w-full space-y-6">
+  <main class="flex-1 max-w-5xl mx-auto px-5 py-10 w-full space-y-8">
 
-    <!-- Header & Controls -->
-    <div class="flex flex-col gap-5">
-      <div>
-        <h1 class="text-[26px] sm:text-[30px] font-semibold text-[#1d1d1f] leading-tight">Mainboard IPOs</h1>
-        <p class="text-[13px] text-[#6e6e73] mt-1">Quantitative analysis from official NSE subscription &amp; SEBI DRHP filings.</p>
+    <!-- Hero Title & Controls -->
+    <div class="space-y-6">
+      <div class="space-y-2.5">
+        <span class="section-label">Primary Market Intelligence</span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold hero-highlight">Mainboard IPOs.</h1>
+        <p class="text-sm text-[#AAAAAA] max-w-xl">Quantitative analysis powered by official NSE subscription tallies &amp; SEBI DRHP filings.</p>
       </div>
 
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <nav class="inline-flex p-1 bg-black/[0.05] rounded-xl self-start" role="tablist" aria-label="IPO Status Filter">
-          <button type="button" role="tab" aria-selected="true" onclick="setStatusFilter('OPEN')" id="tab-open" class="seg-btn px-3.5 py-1.5 rounded-[9px] text-xs font-medium flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#1a7f37]" aria-hidden="true"></span>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-[#1A1A1A]">
+        <nav class="inline-flex p-1 bg-[#0A0A0A] border border-[#1A1A1A] rounded-sm self-start" role="tablist" aria-label="IPO Status Filter">
+          <button type="button" role="tab" aria-selected="true" onclick="setStatusFilter('OPEN')" id="tab-open" class="seg-btn px-3.5 py-1.5 rounded-sm text-[11px] font-medium flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#4ade80]" aria-hidden="true"></span>
             <span>Open (<span id="count-tab-open" class="tabular-nums">0</span>)</span>
           </button>
-          <button type="button" role="tab" aria-selected="false" onclick="setStatusFilter('UPCOMING')" id="tab-upcoming" class="seg-btn px-3.5 py-1.5 rounded-[9px] text-xs font-medium">
+          <button type="button" role="tab" aria-selected="false" onclick="setStatusFilter('UPCOMING')" id="tab-upcoming" class="seg-btn px-3.5 py-1.5 rounded-sm text-[11px] font-medium">
             Upcoming (<span id="count-tab-upcoming" class="tabular-nums">0</span>)
           </button>
-          <button type="button" role="tab" aria-selected="false" onclick="setStatusFilter('ALL')" id="tab-all" class="seg-btn px-3.5 py-1.5 rounded-[9px] text-xs font-medium">
+          <button type="button" role="tab" aria-selected="false" onclick="setStatusFilter('ALL')" id="tab-all" class="seg-btn px-3.5 py-1.5 rounded-sm text-[11px] font-medium">
             All (<span id="count-tab-all" class="tabular-nums">0</span>)
           </button>
         </nav>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
           <label for="sort-select" class="sr-only">Sort IPOs</label>
-          <select id="sort-select" onchange="onSortChange()" class="bg-white border border-black/[0.08] rounded-xl px-3 py-1.5 text-xs text-[#1d1d1f] font-medium focus:outline-none focus:ring-2 focus:ring-black/15 cursor-pointer">
+          <select id="sort-select" onchange="onSortChange()" class="bg-[#0A0A0A] border border-[#1A1A1A] hover:border-[#333333] rounded-sm px-3 py-1.5 text-xs text-[#F5F5F5] font-medium focus:outline-none focus:border-white/40 cursor-pointer">
             <option value="date" selected>Closing Soon</option>
             <option value="priority">Priority Rank</option>
             <option value="sub">Subscription</option>
@@ -144,7 +228,7 @@
           </select>
 
           <label for="search-input" class="sr-only">Search company</label>
-          <input type="text" id="search-input" oninput="renderCards()" placeholder="Search..." class="w-full sm:w-44 bg-white border border-black/[0.08] rounded-xl px-3 py-1.5 text-xs text-[#1d1d1f] placeholder-[#86868b] focus:outline-none focus:ring-2 focus:ring-black/15" />
+          <input type="text" id="search-input" oninput="renderCards()" placeholder="Search..." class="w-full sm:w-48 bg-[#0A0A0A] border border-[#1A1A1A] hover:border-[#333333] rounded-sm px-3 py-1.5 text-xs text-[#F5F5F5] placeholder-[#666666] focus:outline-none focus:border-white/40" />
         </div>
       </div>
     </div>
@@ -154,65 +238,65 @@
 
     <!-- Empty State -->
     <div id="empty-state" class="hidden card-ipo p-12 text-center">
-      <p class="text-sm font-medium text-[#1d1d1f]">No Mainboard IPOs in this view</p>
-      <p class="text-xs text-[#6e6e73] mt-1">Switch tabs or tap Sync to check for new listings.</p>
+      <p class="font-heading text-base font-semibold text-white">No Mainboard IPOs in this view</p>
+      <p class="text-xs text-[#AAAAAA] mt-1">Switch tabs or click Sync to check for new listings.</p>
     </div>
 
   </main>
 
-  <!-- Native DRHP Financials Modal -->
-  <dialog id="detail-modal" closedby="any" aria-labelledby="modal-company-name" class="m-auto bg-white border border-black/[0.08] w-[calc(100%-2rem)] max-w-2xl rounded-2xl max-h-[88vh] shadow-2xl overflow-hidden p-0">
+  <!-- Native DRHP Financials & Analyst Memo Modal -->
+  <dialog id="detail-modal" closedby="any" aria-labelledby="modal-company-name" class="m-auto bg-[#0E0E0E] text-[#F5F5F5] border border-[#333333] w-[calc(100%-2rem)] max-w-2xl rounded-sm max-h-[88vh] shadow-2xl overflow-hidden p-0">
     <div class="flex flex-col max-h-[88vh]">
-      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#f5f5f7]/60">
+      <div class="px-6 py-4 border-b border-[#1A1A1A] flex items-center justify-between bg-[#0A0A0A]">
         <div>
-          <h2 id="modal-company-name" class="text-base font-semibold text-[#1d1d1f]">Company Details</h2>
-          <p id="modal-dates" class="text-xs text-[#6e6e73] mt-0.5 tabular-nums">Bidding: --</p>
+          <h2 id="modal-company-name" class="font-heading text-lg font-bold text-white">Company Details</h2>
+          <p id="modal-dates" class="text-xs text-[#AAAAAA] mt-0.5 tabular-nums">Bidding: --</p>
         </div>
-        <button type="button" id="modal-close-btn" aria-label="Close modal" autofocus onclick="closeModal()" class="w-7 h-7 rounded-full bg-black/[0.05] hover:bg-black/[0.1] text-[#1d1d1f] flex items-center justify-center transition-colors">
+        <button type="button" id="modal-close-btn" aria-label="Close modal" autofocus onclick="closeModal()" class="w-8 h-8 border border-[#333333] hover:bg-white hover:text-black text-white flex items-center justify-center transition-colors">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
-      <div class="p-6 overflow-y-auto space-y-5 text-xs text-[#1d1d1f] flex-1">
-        <div class="p-4 bg-[#f5f5f7] rounded-xl space-y-2">
-          <span class="font-semibold text-[#1d1d1f] block text-xs">Key Analytical Observations</span>
-          <ul id="modal-top3-list" class="space-y-1.5 text-[#6e6e73]"></ul>
+      <div class="p-6 overflow-y-auto space-y-5 text-xs flex-1">
+        <div class="p-4 bg-[#0A0A0A] border border-[#1A1A1A] space-y-2">
+          <span class="text-[10px] uppercase tracking-[0.15em] text-[#666666] font-semibold block">Key Analytical Observations</span>
+          <ul id="modal-top3-list" class="space-y-1.5 text-[#AAAAAA]"></ul>
         </div>
 
-        <div class="space-y-2">
-          <span class="font-semibold text-[#1d1d1f] block text-xs">Analyst Framework Breakdown</span>
-          <div id="modal-frameworks" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div class="space-y-2.5">
+          <span class="text-[10px] uppercase tracking-[0.15em] text-[#666666] font-semibold block">Analyst Framework Breakdown</span>
+          <div id="modal-frameworks" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
-        <div class="space-y-2">
-          <span class="font-semibold text-[#1d1d1f] block text-xs">SEBI DRHP Financials (₹ Crores)</span>
-          <div class="overflow-x-auto border border-black/[0.06] rounded-xl">
+        <div class="space-y-2.5">
+          <span class="text-[10px] uppercase tracking-[0.15em] text-[#666666] font-semibold block">SEBI DRHP Financials (₹ Crores)</span>
+          <div class="overflow-x-auto border border-[#1A1A1A]">
             <table class="w-full text-left text-xs border-collapse">
-              <thead class="bg-[#f5f5f7] text-[11px] font-medium text-[#6e6e73]">
+              <thead class="bg-[#0A0A0A] text-[11px] font-medium text-[#AAAAAA] border-b border-[#1A1A1A]">
                 <tr id="modal-fin-head">
                   <th class="py-2.5 px-3.5">Metric (₹ Cr)</th>
                 </tr>
               </thead>
-              <tbody id="modal-fin-body" class="divide-y divide-black/[0.05] tabular-nums text-xs"></tbody>
+              <tbody id="modal-fin-body" class="divide-y divide-[#1A1A1A] tabular-nums text-xs"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <div class="px-6 py-3 border-t border-black/[0.06] bg-[#f5f5f7]/60 flex items-center justify-end">
-        <button type="button" onclick="closeModal()" class="px-4 py-1.5 bg-[#1d1d1f] hover:bg-black text-white rounded-full text-xs font-medium transition-colors">
+      <div class="px-6 py-3.5 border-t border-[#1A1A1A] bg-[#0A0A0A] flex items-center justify-end">
+        <button type="button" onclick="closeModal()" class="reach-btn px-5 py-1.5 text-[11px] font-semibold">
           Done
         </button>
       </div>
     </div>
   </dialog>
 
-  <!-- Minimal Copyright & Legal Disclaimer Footer -->
-  <footer class="border-t border-black/[0.06] py-5 mt-auto">
-    <div class="max-w-4xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#86868b]">
-      <span>&copy; 2026 REACH. All rights reserved.</span>
+  <!-- Minimal Copyright & Legal Footer -->
+  <footer class="border-t border-[#1A1A1A] py-6 mt-auto bg-[#0A0A0A]/60">
+    <div class="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#666666]">
+      <span>&copy; 2026 <a href="https://reach4growth.in" target="_blank" rel="noopener noreferrer" class="text-[#AAAAAA] hover:text-white transition-colors">REACH</a>. All rights reserved.</span>
       <span>Educational &amp; quantitative research only &bull; Not SEBI-registered investment advice &bull; NSE &amp; SEBI DRHP data</span>
     </div>
   </footer>
@@ -280,7 +364,7 @@
       } catch (e) {
         console.error("Failed to load IPOs:", e);
         document.getElementById('cards-container').innerHTML =
-          '<div class="card-ipo p-6 text-xs text-[#cf222e]">Unable to load IPO data right now. Please tap <strong>Sync</strong> or refresh.</div>';
+          '<div class="card-ipo p-6 text-xs text-[#f87171]">Unable to load IPO data right now. Please click <strong>Sync</strong> or refresh.</div>';
       }
     }
 
@@ -423,15 +507,12 @@
         const badgeClass = getBadgeClass(ipo.decision.badge_color);
         const rank = ipo.priority_rank || (index + 1);
 
-        // 1. Price & Min Investment
         const priceTxt = ipo.price_band && ipo.price_band !== 'TBD' ? ipo.price_band : (ipo.price ? `₹${ipo.price}` : 'TBD');
         const minInv = (ipo.price && ipo.lot_size) ? `Min ₹${Math.round(ipo.price * ipo.lot_size).toLocaleString('en-IN')}` : '';
         const lotTxt = ipo.lot_size ? `${ipo.lot_size} shs` : 'Lot TBD';
 
-        // 2. Fresh vs OFS
         const splitTxt = formatIssueSplit(ipo);
 
-        // 3. Live Subscription
         const subTimes = ipo.hype?.subscription_times;
         const demandLevel = ipo.hype?.demand_level || 'Awaiting Bids';
         const subBreakdown = [
@@ -443,10 +524,8 @@
           ? `${Number(subTimes).toFixed(2)}x · ${escapeHtml(demandLevel)}`
           : escapeHtml(demandLevel);
 
-        // 4. Allotment Odds
         const allotmentChance = ipo.allotment_chance || ipo.decision.allotment_chance || "Awaiting bid data";
 
-        // 5. Financial Health & Valuation
         const f = ipo.fundamentals || {};
         const scoreVal = `${Number(f.total_score || 0).toFixed(0)}/100`;
         const valSub = [
@@ -456,29 +535,28 @@
           f.debt_to_equity != null ? `D/E ${f.debt_to_equity}` : null
         ].filter(Boolean).join(' · ') || 'DRHP ratios pending';
 
-        // 6. Growth & Prospects
         const prospects = formatProspects(ipo);
 
         let dateBadge = '';
         if (ipo.status === 'OPEN') {
           if (ipo.close_date === todayStr) {
-            dateBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#ffebe9] text-[#cf222e]">Closes Today</span>`;
+            dateBadge = `<span class="px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] font-semibold badge-red">Closes Today</span>`;
           } else if (ipo.close_date === tomorrowStr) {
-            dateBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#fff6e0] text-[#9a6700]">Closes Tomorrow</span>`;
+            dateBadge = `<span class="px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] font-semibold badge-amber">Closes Tomorrow</span>`;
           } else {
-            dateBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f5f5f7] text-[#6e6e73]">Closes ${escapeHtml(ipo.close_date || 'TBD')}</span>`;
+            dateBadge = `<span class="px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] font-medium bg-[#121212] text-[#AAAAAA] border border-[#1A1A1A]">Closes ${escapeHtml(ipo.close_date || 'TBD')}</span>`;
           }
         } else if (ipo.status === 'UPCOMING') {
-          dateBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#eef6ff] text-[#0969da]">Opens ${escapeHtml(ipo.open_date || 'TBD')}</span>`;
+          dateBadge = `<span class="px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] font-medium bg-[#121212] text-[#AAAAAA] border border-[#333333]">Opens ${escapeHtml(ipo.open_date || 'TBD')}</span>`;
         }
 
         const isAvoid = (ipo.decision.badge_color === 'red');
         const reasons = (ipo.top_3_reasons && ipo.top_3_reasons.length > 0) ? ipo.top_3_reasons : ipo.decision.key_points;
         const reasonsList = (reasons || []).slice(0, 3).map((r) => {
           const dot = isAvoid
-            ? '<span class="w-1.5 h-1.5 rounded-full bg-[#cf222e] mt-1.5 shrink-0" aria-hidden="true"></span>'
-            : '<span class="w-1.5 h-1.5 rounded-full bg-[#1a7f37] mt-1.5 shrink-0" aria-hidden="true"></span>';
-          return `<li class="flex items-start gap-2.5 text-[12.5px] text-[#1d1d1f]/85 leading-relaxed">${dot}<span>${escapeHtml(r)}</span></li>`;
+            ? '<span class="w-1.5 h-1.5 rounded-full bg-[#f87171] mt-1.5 shrink-0" aria-hidden="true"></span>'
+            : '<span class="w-1.5 h-1.5 rounded-full bg-[#4ade80] mt-1.5 shrink-0" aria-hidden="true"></span>';
+          return `<li class="flex items-start gap-2.5 text-xs text-[#AAAAAA] leading-relaxed">${dot}<span>${escapeHtml(r)}</span></li>`;
         }).join('');
 
         card.innerHTML = `
@@ -487,62 +565,62 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-[#1d1d1f] text-white font-semibold text-[11px] tabular-nums">#${rank}</span>
+                  <span class="px-2 py-0.5 bg-white text-black font-heading font-bold text-[11px] tabular-nums">#${rank}</span>
                   ${dateBadge}
                 </div>
-                <h2 class="text-[18px] font-semibold text-[#1d1d1f] pt-0.5">${escapeHtml(ipo.name)}</h2>
+                <h2 class="font-heading text-xl font-bold text-white pt-0.5">${escapeHtml(ipo.name)}</h2>
               </div>
 
-              <span class="self-start sm:self-center text-xs px-3 py-1 rounded-full font-medium shrink-0 ${badgeClass}">
+              <span class="self-start sm:self-center text-[11px] px-3 py-1 font-medium shrink-0 ${badgeClass}">
                 ${escapeHtml(ipo.decision.verdict)}
               </span>
             </div>
 
             <!-- Top 6 Upfront Parameters -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
-                <span class="block text-[11px] font-medium text-[#6e6e73]">Price &amp; Lot</span>
-                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(priceTxt)} &middot; ${escapeHtml(lotTxt)}</span>
-                ${minInv ? `<span class="block text-[11px] text-[#6e6e73] mt-0.5 tabular-nums">${escapeHtml(minInv)}</span>` : ''}
+              <div class="metric-tile px-3.5 py-2.5">
+                <span class="block text-[10px] uppercase tracking-[0.12em] text-[#666666]">Price &amp; Lot</span>
+                <span class="block text-[13px] font-semibold text-white mt-0.5 tabular-nums">${escapeHtml(priceTxt)} &middot; ${escapeHtml(lotTxt)}</span>
+                ${minInv ? `<span class="block text-[11px] text-[#AAAAAA] mt-0.5 tabular-nums">${escapeHtml(minInv)}</span>` : ''}
               </div>
 
-              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
-                <span class="block text-[11px] font-medium text-[#6e6e73]">Issue Mix (Fresh vs OFS)</span>
-                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(splitTxt)}</span>
-                ${ipo.issue_size_cr && ipo.issue_size_cr !== 'TBD' ? `<span class="block text-[11px] text-[#6e6e73] mt-0.5 tabular-nums">Total ${escapeHtml(ipo.issue_size_cr)}</span>` : ''}
+              <div class="metric-tile px-3.5 py-2.5">
+                <span class="block text-[10px] uppercase tracking-[0.12em] text-[#666666]">Issue Mix (Fresh vs OFS)</span>
+                <span class="block text-[13px] font-semibold text-white mt-0.5 tabular-nums">${escapeHtml(splitTxt)}</span>
+                ${ipo.issue_size_cr && ipo.issue_size_cr !== 'TBD' ? `<span class="block text-[11px] text-[#AAAAAA] mt-0.5 tabular-nums">Total ${escapeHtml(ipo.issue_size_cr)}</span>` : ''}
               </div>
 
-              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
-                <span class="block text-[11px] font-medium text-[#6e6e73]">Live Subscription</span>
-                <span class="block text-[13px] font-semibold ${subTimes >= 10 ? 'text-[#1a7f37]' : 'text-[#1d1d1f]'} mt-0.5 tabular-nums">${subDisplay}</span>
-                ${subBreakdown ? `<span class="block text-[11px] text-[#6e6e73] mt-0.5 tabular-nums">${escapeHtml(subBreakdown)}</span>` : ''}
+              <div class="metric-tile px-3.5 py-2.5">
+                <span class="block text-[10px] uppercase tracking-[0.12em] text-[#666666]">Live Subscription</span>
+                <span class="block text-[13px] font-semibold ${subTimes >= 10 ? 'text-[#4ade80]' : 'text-white'} mt-0.5 tabular-nums">${subDisplay}</span>
+                ${subBreakdown ? `<span class="block text-[11px] text-[#AAAAAA] mt-0.5 tabular-nums">${escapeHtml(subBreakdown)}</span>` : ''}
               </div>
 
-              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
-                <span class="block text-[11px] font-medium text-[#6e6e73]">Allotment Odds</span>
-                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(allotmentChance)}</span>
+              <div class="metric-tile px-3.5 py-2.5">
+                <span class="block text-[10px] uppercase tracking-[0.12em] text-[#666666]">Allotment Odds</span>
+                <span class="block text-[13px] font-semibold text-white mt-0.5 tabular-nums">${escapeHtml(allotmentChance)}</span>
               </div>
 
-              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
-                <span class="block text-[11px] font-medium text-[#6e6e73]">Financial Health</span>
-                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(scoreVal)}</span>
-                <span class="block text-[11px] text-[#6e6e73] mt-0.5 tabular-nums">${escapeHtml(valSub)}</span>
+              <div class="metric-tile px-3.5 py-2.5">
+                <span class="block text-[10px] uppercase tracking-[0.12em] text-[#666666]">Financial Health</span>
+                <span class="block text-[13px] font-semibold text-white mt-0.5 tabular-nums">${escapeHtml(scoreVal)}</span>
+                <span class="block text-[11px] text-[#AAAAAA] mt-0.5 tabular-nums">${escapeHtml(valSub)}</span>
               </div>
 
-              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
-                <span class="block text-[11px] font-medium text-[#6e6e73]">Growth &amp; Prospects</span>
-                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(prospects.metrics)}</span>
-                ${prospects.moat ? `<span class="block text-[11px] text-[#6e6e73] mt-0.5">${escapeHtml(prospects.moat)}</span>` : ''}
+              <div class="metric-tile px-3.5 py-2.5">
+                <span class="block text-[10px] uppercase tracking-[0.12em] text-[#666666]">Growth &amp; Prospects</span>
+                <span class="block text-[13px] font-semibold text-white mt-0.5 tabular-nums">${escapeHtml(prospects.metrics)}</span>
+                ${prospects.moat ? `<span class="block text-[11px] text-[#AAAAAA] mt-0.5">${escapeHtml(prospects.moat)}</span>` : ''}
               </div>
             </div>
 
-            <!-- Reasons & DRHP Link -->
+            <!-- Analytical Observations & Modal Link -->
             <ul class="space-y-1.5 pt-0.5">
               ${reasonsList}
             </ul>
 
-            <div class="pt-3 border-t border-black/[0.05] flex items-center justify-end">
-              <button type="button" onclick="openModal(${Number(ipo.id)})" class="text-xs font-medium text-[#0066cc] hover:underline inline-flex items-center gap-1">
+            <div class="pt-3 border-t border-[#1A1A1A] flex items-center justify-end">
+              <button type="button" onclick="openModal(${Number(ipo.id)})" class="text-[11px] uppercase tracking-[0.1em] font-medium text-[#AAAAAA] hover:text-white inline-flex items-center gap-1.5 transition-colors">
                 <span>View Financials &amp; Analyst Memo</span>
                 <span aria-hidden="true">&rarr;</span>
               </button>
@@ -572,10 +650,10 @@
         { name: 'Prof. Jay Ritter (Empirical Horizon)', verdict: bw.ritter_verdict, text: bw.ritter_rationale }
       ];
       document.getElementById('modal-frameworks').innerHTML = frameworks.map(fw => `
-        <div class="p-3 bg-[#f5f5f7] rounded-xl space-y-1">
-          <div class="text-[10px] font-medium text-[#6e6e73]">${escapeHtml(fw.name)}</div>
-          <div class="text-xs font-semibold text-[#1d1d1f]">${escapeHtml(fw.verdict || 'N/A')}</div>
-          ${fw.text ? `<p class="text-[11px] text-[#6e6e73] leading-relaxed">${escapeHtml(fw.text)}</p>` : ''}
+        <div class="p-3 bg-[#0A0A0A] border border-[#1A1A1A] space-y-1">
+          <div class="text-[10px] uppercase tracking-[0.08em] text-[#666666]">${escapeHtml(fw.name)}</div>
+          <div class="text-xs font-semibold text-white">${escapeHtml(fw.verdict || 'N/A')}</div>
+          ${fw.text ? `<p class="text-[11px] text-[#AAAAAA] leading-relaxed">${escapeHtml(fw.text)}</p>` : ''}
         </div>
       `).join('');
 
@@ -600,18 +678,18 @@
           { label: 'Borrowings', key: 'borrowing_cr' }
         ].forEach(cfg => {
           const tr = document.createElement('tr');
-          let html = `<td class="py-2 px-3.5 font-medium text-[#1d1d1f]">${escapeHtml(cfg.label)}</td>`;
+          let html = `<td class="py-2 px-3.5 font-medium text-white">${escapeHtml(cfg.label)}</td>`;
           selectedIPO.financials.forEach(f => {
             const val = f[cfg.key];
             const displayVal = val != null ? Number(val).toLocaleString('en-IN') : '--';
-            html += `<td class="py-2 px-3.5 text-[#6e6e73]">${escapeHtml(displayVal)}</td>`;
+            html += `<td class="py-2 px-3.5 text-[#AAAAAA]">${escapeHtml(displayVal)}</td>`;
           });
           tr.innerHTML = html;
           body.appendChild(tr);
         });
       } else {
         headRow.innerHTML += '<th class="py-2.5 px-3.5">Prospectus Disclosure</th>';
-        body.innerHTML = '<tr><td colspan="2" class="py-4 px-3.5 text-center text-[#86868b]">Prospectus financials parsing in progress.</td></tr>';
+        body.innerHTML = '<tr><td colspan="2" class="py-4 px-3.5 text-center text-[#666666]">Prospectus financials parsing in progress.</td></tr>';
       }
 
       document.getElementById('detail-modal').showModal();
