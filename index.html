@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="REACH IPO Advisor — Simple, unbiased Indian Mainboard IPO recommendations powered by official NSE India & SEBI DRHP disclosures." />
   <meta name="theme-color" content="#f5f5f7" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23000'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='36' fill='%23fff'%3ER%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
-  <title>IPO Advisor — by REACH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>REACH — Mainboard IPO Advisor</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'sans-serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', '"Inter"', 'sans-serif'],
           }
         }
       }
@@ -29,14 +31,19 @@
       --border-subtle: rgba(0, 0, 0, 0.06);
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif;
       background-color: var(--bg-canvas);
       color: var(--ink-primary);
+      letter-spacing: -0.011em;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
+    h1, h2, h3 {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      letter-spacing: -0.022em;
+    }
     .glass-nav {
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(251, 251, 253, 0.8);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
     }
@@ -44,8 +51,8 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.02);
-      transition: transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.02);
+      transition: box-shadow 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
     .card-ipo:hover {
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 12px 28px rgba(0, 0, 0, 0.04);
@@ -84,34 +91,14 @@
 
   <!-- Sticky Frosted Navbar -->
   <header class="sticky top-0 z-40 glass-nav border-b border-black/[0.06]">
-    <div class="max-w-4xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <!-- REACH Wordmark SVG -->
-        <a href="/" class="flex items-center gap-2.5 group" aria-label="REACH IPO Advisor Home">
-          <svg class="h-6 w-auto" viewBox="0 0 156 36" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="REACH">
-            <rect width="156" height="36" rx="4" fill="#000000"/>
-            <!-- R -->
-            <path d="M13 26V10H23.5C26.5 10 28.4 11.7 28.4 14.5C28.4 16.8 27 18.4 24.7 18.9L28.8 26H25.1L21.4 19.3H16.2V26H13ZM16.2 16.6H23C24.4 16.6 25.2 15.8 25.2 14.6C25.2 13.4 24.4 12.7 23 12.7H16.2V16.6Z" fill="#FFFFFF"/>
-            <!-- E -->
-            <path d="M35.5 26V10H48.5V12.8H38.7V16.5H47.3V19.2H38.7V23.2H48.7V26H35.5Z" fill="#FFFFFF"/>
-            <!-- A with signature upward chevron -->
-            <path d="M54.2 26L62.1 10H65.7L73.6 26H70L68.2 22.1L63.9 19.8L59.6 22.1L57.8 26H54.2ZM60.9 19.3L63.9 17.7L66.9 19.3L63.9 13.1L60.9 19.3Z" fill="#FFFFFF"/>
-            <!-- C -->
-            <path d="M87.4 26.3C82.1 26.3 78.6 23 78.6 18C78.6 13 82.1 9.7 87.4 9.7C91.5 9.7 94.3 11.6 95.3 14.8H91.9C91.2 13.3 89.6 12.5 87.4 12.5C84 12.5 81.9 14.6 81.9 18C81.9 21.4 84 23.5 87.4 23.5C89.7 23.5 91.3 22.6 92 21H95.4C94.4 24.4 91.5 26.3 87.4 26.3Z" fill="#FFFFFF"/>
-            <!-- H -->
-            <path d="M102.2 26V10H105.4V16.5H114.2V10H117.4V26H114.2V19.3H105.4V26H102.2Z" fill="#FFFFFF"/>
-            <!-- Subtle dot accent -->
-            <circle cx="131" cy="18" r="2.2" fill="#FFFFFF" fill-opacity="0.45"/>
-            <text x="142" y="21.5" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.85" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" font-weight="600" letter-spacing="0.06em">IPO</text>
-          </svg>
-        </a>
-        <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-black/10">
-          <span class="text-[13px] font-medium text-[#1d1d1f] tracking-tight">Mainboard Advisor</span>
-        </div>
-      </div>
+    <div class="max-w-4xl mx-auto px-5 h-14 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-baseline gap-2" aria-label="REACH Mainboard IPO Advisor">
+        <span class="text-[17px] font-bold tracking-[-0.03em] text-[#1d1d1f]">REACH</span>
+        <span class="text-[13px] font-normal text-[#6e6e73]">IPO Advisor</span>
+      </a>
 
       <div class="flex items-center gap-3">
-        <span id="last-updated-text" aria-live="polite" class="hidden md:inline text-[11px] text-[#86868b] tabular-nums">Live</span>
+        <span id="last-updated-text" aria-live="polite" class="hidden sm:inline text-[11px] text-[#86868b] tabular-nums">Live</span>
         <button type="button" id="refresh-btn" onclick="triggerRefresh()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1d1d1f] hover:bg-black disabled:opacity-50 text-white rounded-full text-xs font-medium transition-all">
           <svg id="refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
@@ -126,16 +113,13 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-4xl mx-auto px-5 py-8 w-full space-y-6">
 
-    <!-- Minimal Hero + Controls -->
+    <!-- Header & Controls -->
     <div class="flex flex-col gap-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <h1 class="text-2xl sm:text-[28px] font-semibold tracking-tight text-[#1d1d1f] leading-tight">Mainboard IPOs</h1>
-          <p class="text-[13px] text-[#6e6e73] mt-1">Clear verdicts from official NSE subscription &amp; SEBI DRHP fundamentals.</p>
-        </div>
+      <div>
+        <h1 class="text-[26px] sm:text-[30px] font-semibold text-[#1d1d1f] leading-tight">Mainboard IPOs</h1>
+        <p class="text-[13px] text-[#6e6e73] mt-1">Unbiased verdicts from official NSE subscription &amp; SEBI DRHP filings.</p>
       </div>
 
-      <!-- Segmented Control + Sort & Search -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <nav class="inline-flex p-1 bg-black/[0.05] rounded-xl self-start" role="tablist" aria-label="IPO Status Filter">
           <button type="button" role="tab" aria-selected="true" onclick="setStatusFilter('OPEN')" id="tab-open" class="seg-btn px-3.5 py-1.5 rounded-[9px] text-xs font-medium flex items-center gap-1.5">
@@ -153,16 +137,14 @@
         <div class="flex items-center gap-2">
           <label for="sort-select" class="sr-only">Sort IPOs</label>
           <select id="sort-select" onchange="onSortChange()" class="bg-white border border-black/[0.08] rounded-xl px-3 py-1.5 text-xs text-[#1d1d1f] font-medium focus:outline-none focus:ring-2 focus:ring-black/15 cursor-pointer">
-            <option value="date" selected>Sort: Closing Soon</option>
-            <option value="priority">Sort: Priority Rank</option>
-            <option value="sub">Sort: Subscription</option>
-            <option value="score_desc">Sort: Fundamentals</option>
+            <option value="date" selected>Closing Soon</option>
+            <option value="priority">Priority Rank</option>
+            <option value="sub">Subscription</option>
+            <option value="score_desc">Fundamentals</option>
           </select>
 
           <label for="search-input" class="sr-only">Search company</label>
-          <div class="relative flex-1 sm:w-44">
-            <input type="text" id="search-input" oninput="renderCards()" placeholder="Search..." class="w-full bg-white border border-black/[0.08] rounded-xl px-3 py-1.5 text-xs text-[#1d1d1f] placeholder-[#86868b] focus:outline-none focus:ring-2 focus:ring-black/15" />
-          </div>
+          <input type="text" id="search-input" oninput="renderCards()" placeholder="Search..." class="w-full sm:w-44 bg-white border border-black/[0.08] rounded-xl px-3 py-1.5 text-xs text-[#1d1d1f] placeholder-[#86868b] focus:outline-none focus:ring-2 focus:ring-black/15" />
         </div>
       </div>
     </div>
@@ -183,7 +165,7 @@
     <div class="flex flex-col max-h-[88vh]">
       <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#f5f5f7]/60">
         <div>
-          <h2 id="modal-company-name" class="text-base font-semibold text-[#1d1d1f] tracking-tight">Company Details</h2>
+          <h2 id="modal-company-name" class="text-base font-semibold text-[#1d1d1f]">Company Details</h2>
           <p id="modal-dates" class="text-xs text-[#6e6e73] mt-0.5 tabular-nums">Bidding: --</p>
         </div>
         <button type="button" id="modal-close-btn" aria-label="Close modal" autofocus onclick="closeModal()" class="w-7 h-7 rounded-full bg-black/[0.05] hover:bg-black/[0.1] text-[#1d1d1f] flex items-center justify-center transition-colors">
@@ -205,7 +187,7 @@
             <table class="w-full text-left text-xs border-collapse">
               <thead class="bg-[#f5f5f7] text-[11px] font-medium text-[#6e6e73]">
                 <tr id="modal-fin-head">
-                  <th class="py-2.5 px-3.5">Metric</th>
+                  <th class="py-2.5 px-3.5">Metric (₹ Cr)</th>
                 </tr>
               </thead>
               <tbody id="modal-fin-body" class="divide-y divide-black/[0.05] tabular-nums text-xs"></tbody>
@@ -222,20 +204,10 @@
     </div>
   </dialog>
 
-  <!-- Minimal REACH Footer -->
-  <footer class="border-t border-black/[0.06] py-6 mt-auto bg-white/60">
-    <div class="max-w-4xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#86868b]">
-      <div class="flex items-center gap-2">
-        <svg class="h-4 w-auto opacity-85" viewBox="0 0 120 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="REACH">
-          <rect width="120" height="28" rx="3" fill="#1d1d1f"/>
-          <path d="M11 20.5V7.5H19.2C21.5 7.5 23 8.9 23 11.1C23 12.9 21.9 14.2 20.1 14.6L23.3 20.5H20.4L17.5 15H13.5V20.5H11ZM13.5 12.8H18.8C19.9 12.8 20.5 12.2 20.5 11.2C20.5 10.2 19.9 9.7 18.8 9.7H13.5V12.8Z" fill="#fff"/>
-          <path d="M29 20.5V7.5H39.2V9.7H31.5V12.7H38.3V14.9H31.5V18.3H39.4V20.5H29Z" fill="#fff"/>
-          <path d="M44 20.5L50.3 7.5H53.1L59.4 20.5H56.5L55.1 17.4L51.7 15.6L48.3 17.4L46.9 20.5H44ZM49.3 15.2L51.7 13.9L54.1 15.2L51.7 10.2L49.3 15.2Z" fill="#fff"/>
-          <path d="M70.6 20.7C66.4 20.7 63.6 18 63.6 14C63.6 10 66.4 7.3 70.6 7.3C73.9 7.3 76.1 8.8 76.9 11.4H74.2C73.6 10.2 72.4 9.5 70.6 9.5C67.9 9.5 66.2 11.2 66.2 14C66.2 16.8 67.9 18.5 70.6 18.5C72.4 18.5 73.7 17.8 74.3 16.5H77C76.2 19.2 73.9 20.7 70.6 20.7Z" fill="#fff"/>
-          <path d="M82.4 20.5V7.5H84.9V12.8H92V7.5H94.5V20.5H92V15H84.9V20.5H82.4Z" fill="#fff"/>
-        </svg>
-        <span>A REACH Application</span>
-      </div>
+  <!-- Minimal Copyright Footer -->
+  <footer class="border-t border-black/[0.06] py-5 mt-auto">
+    <div class="max-w-4xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#86868b]">
+      <span>&copy; 2026 REACH. All rights reserved.</span>
       <span>Educational research only &bull; Not SEBI-registered advice &bull; NSE India &amp; SEBI DRHP</span>
     </div>
   </footer>
@@ -261,6 +233,36 @@
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
       const d = String(dateObj.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
+    }
+
+    function formatIssueSplit(ipo) {
+      const fresh = ipo.fresh_issue_cr;
+      const ofs = ipo.ofs_cr;
+      if (fresh != null && ofs != null) {
+        if (fresh === 0 && ofs > 0) return `100% OFS (₹${ofs.toFixed(0)} Cr)`;
+        if (ofs === 0 && fresh > 0) return `100% Fresh (₹${fresh.toFixed(0)} Cr)`;
+        const tot = fresh + ofs;
+        const ofsPct = tot > 0 ? Math.round((ofs / tot) * 100) : 0;
+        return `Fresh ₹${fresh.toFixed(0)} Cr · OFS ₹${ofs.toFixed(0)} Cr (${ofsPct}%)`;
+      }
+      if (ofs != null && ofs > 0) return `OFS ₹${ofs.toFixed(0)} Cr`;
+      if (fresh != null && fresh > 0) return `Fresh ₹${fresh.toFixed(0)} Cr`;
+      return ipo.issue_size_cr && ipo.issue_size_cr !== 'TBD' ? `Size ${ipo.issue_size_cr}` : 'DRHP Pending';
+    }
+
+    function formatProspects(ipo) {
+      const f = ipo.fundamentals || {};
+      const parts = [];
+      if (f.revenue_growth_yoy != null) {
+        const sign = f.revenue_growth_yoy >= 0 ? '+' : '';
+        parts.push(`Rev ${sign}${f.revenue_growth_yoy.toFixed(0)}%`);
+      }
+      if (f.pat_margin_pct != null) {
+        parts.push(`PAT ${f.pat_margin_pct.toFixed(1)}%`);
+      }
+      const metrics = parts.length ? parts.join(' · ') : 'Awaiting 3-Yr Financials';
+      const moat = ipo.book_wisdom?.buffett_verdict || ipo.book_wisdom?.lynch_verdict || '';
+      return { metrics, moat };
     }
 
     async function loadIPOs() {
@@ -415,6 +417,16 @@
 
         const badgeClass = getBadgeClass(ipo.decision.badge_color);
         const rank = ipo.priority_rank || (index + 1);
+
+        // 1. Price & Min Investment
+        const priceTxt = ipo.price_band && ipo.price_band !== 'TBD' ? ipo.price_band : (ipo.price ? `₹${ipo.price}` : 'TBD');
+        const minInv = (ipo.price && ipo.lot_size) ? `Min ₹${Math.round(ipo.price * ipo.lot_size).toLocaleString('en-IN')}` : '';
+        const lotTxt = ipo.lot_size ? `${ipo.lot_size} shs` : 'Lot TBD';
+
+        // 2. Fresh vs OFS
+        const splitTxt = formatIssueSplit(ipo);
+
+        // 3. Live Subscription
         const subTimes = ipo.hype?.subscription_times;
         const demandLevel = ipo.hype?.demand_level || 'Awaiting Bids';
         const subBreakdown = [
@@ -423,9 +435,22 @@
           ipo.hype?.retail_sub != null ? `Retail ${Number(ipo.hype.retail_sub).toFixed(1)}x` : null
         ].filter(Boolean).join(' · ');
         const subDisplay = (subTimes != null && subTimes > 0)
-          ? `${Number(subTimes).toFixed(2)}x · ${escapeHtml(demandLevel)}${subBreakdown ? `<span class="block text-[11px] font-normal text-[#6e6e73] mt-0.5">${escapeHtml(subBreakdown)}</span>` : ''}`
+          ? `${Number(subTimes).toFixed(2)}x · ${escapeHtml(demandLevel)}`
           : escapeHtml(demandLevel);
-        const isAvoid = (ipo.decision.badge_color === 'red');
+
+        // 4. Allotment Odds
+        const allotmentChance = ipo.allotment_chance || ipo.decision.allotment_chance || "Awaiting bid data";
+
+        // 5. Financial Health & Valuation
+        const f = ipo.fundamentals || {};
+        const scoreVal = `${Number(f.total_score || 0).toFixed(0)}/100`;
+        const valSub = [
+          f.pe != null ? `P/E ${f.pe}x` : null,
+          f.roe != null ? `ROE ${f.roe}%` : null
+        ].filter(Boolean).join(' · ') || 'DRHP ratios pending';
+
+        // 6. Growth & Prospects
+        const prospects = formatProspects(ipo);
 
         let dateBadge = '';
         if (ipo.status === 'OPEN') {
@@ -440,48 +465,71 @@
           dateBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#eef6ff] text-[#0969da]">Opens ${escapeHtml(ipo.open_date || 'TBD')}</span>`;
         }
 
+        const isAvoid = (ipo.decision.badge_color === 'red');
         const reasons = (ipo.top_3_reasons && ipo.top_3_reasons.length > 0) ? ipo.top_3_reasons : ipo.decision.key_points;
         const reasonsList = (reasons || []).slice(0, 3).map((r) => {
-          const icon = isAvoid
+          const dot = isAvoid
             ? '<span class="w-1.5 h-1.5 rounded-full bg-[#cf222e] mt-1.5 shrink-0" aria-hidden="true"></span>'
             : '<span class="w-1.5 h-1.5 rounded-full bg-[#1a7f37] mt-1.5 shrink-0" aria-hidden="true"></span>';
-          return `<li class="flex items-start gap-2.5 text-[13px] text-[#1d1d1f]/85 leading-relaxed">${icon}<span>${escapeHtml(r)}</span></li>`;
+          return `<li class="flex items-start gap-2.5 text-[12.5px] text-[#1d1d1f]/85 leading-relaxed">${dot}<span>${escapeHtml(r)}</span></li>`;
         }).join('');
-
-        const allotmentChance = ipo.allotment_chance || ipo.decision.allotment_chance || "Awaiting bid data";
 
         card.innerHTML = `
           <div class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded-full bg-[#1d1d1f] text-white font-semibold text-[11px] tabular-nums">#${rank}</span>
                   ${dateBadge}
                 </div>
-                <h2 class="text-[17px] font-semibold text-[#1d1d1f] tracking-tight pt-0.5">${escapeHtml(ipo.name)}</h2>
-                <p class="text-xs text-[#6e6e73] tabular-nums">
-                  ${escapeHtml(ipo.price_band || (ipo.price ? `₹${ipo.price}` : 'TBD'))} &middot;
-                  Lot ${escapeHtml(ipo.lot_size || '--')} &middot;
-                  Score ${Number(ipo.fundamentals?.total_score || 0).toFixed(0)}/100
-                </p>
+                <h2 class="text-[18px] font-semibold text-[#1d1d1f] pt-0.5">${escapeHtml(ipo.name)}</h2>
               </div>
 
-              <span class="self-start text-xs px-3 py-1 rounded-full font-medium shrink-0 ${badgeClass}">
+              <span class="self-start sm:self-center text-xs px-3 py-1 rounded-full font-medium shrink-0 ${badgeClass}">
                 ${escapeHtml(ipo.decision.verdict)}
               </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Top 6 Upfront Parameters -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
+                <span class="block text-[11px] font-medium text-[#6e6e73]">Price &amp; Lot</span>
+                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(priceTxt)} &middot; ${escapeHtml(lotTxt)}</span>
+                ${minInv ? `<span class="block text-[11px] text-[#6e6e73] mt-0.5 tabular-nums">${escapeHtml(minInv)}</span>` : ''}
+              </div>
+
+              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
+                <span class="block text-[11px] font-medium text-[#6e6e73]">Issue Mix (Fresh vs OFS)</span>
+                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(splitTxt)}</span>
+                ${ipo.issue_size_cr && ipo.issue_size_cr !== 'TBD' ? `<span class="block text-[11px] text-[#6e6e73] mt-0.5 tabular-nums">Total ${escapeHtml(ipo.issue_size_cr)}</span>` : ''}
+              </div>
+
+              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
+                <span class="block text-[11px] font-medium text-[#6e6e73]">Live Subscription</span>
+                <span class="block text-[13px] font-semibold ${subTimes >= 10 ? 'text-[#1a7f37]' : 'text-[#1d1d1f]'} mt-0.5 tabular-nums">${subDisplay}</span>
+                ${subBreakdown ? `<span class="block text-[11px] text-[#6e6e73] mt-0.5 tabular-nums">${escapeHtml(subBreakdown)}</span>` : ''}
+              </div>
+
               <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
                 <span class="block text-[11px] font-medium text-[#6e6e73]">Allotment Odds</span>
                 <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(allotmentChance)}</span>
               </div>
+
               <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
-                <span class="block text-[11px] font-medium text-[#6e6e73]">Live NSE Subscription</span>
-                <span class="block text-[13px] font-semibold ${subTimes >= 10 ? 'text-[#1a7f37]' : 'text-[#1d1d1f]'} mt-0.5 tabular-nums">${subDisplay}</span>
+                <span class="block text-[11px] font-medium text-[#6e6e73]">Financial Health</span>
+                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(scoreVal)}</span>
+                <span class="block text-[11px] text-[#6e6e73] mt-0.5 tabular-nums">${escapeHtml(valSub)}</span>
+              </div>
+
+              <div class="bg-[#f5f5f7] rounded-xl px-3.5 py-2.5">
+                <span class="block text-[11px] font-medium text-[#6e6e73]">Growth &amp; Prospects</span>
+                <span class="block text-[13px] font-semibold text-[#1d1d1f] mt-0.5 tabular-nums">${escapeHtml(prospects.metrics)}</span>
+                ${prospects.moat ? `<span class="block text-[11px] text-[#6e6e73] mt-0.5">${escapeHtml(prospects.moat)}</span>` : ''}
               </div>
             </div>
 
+            <!-- Reasons & DRHP Link -->
             <ul class="space-y-1.5 pt-0.5">
               ${reasonsList}
             </ul>
