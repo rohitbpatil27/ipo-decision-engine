@@ -249,14 +249,13 @@
           document.getElementById('refresh-icon').classList.remove('fa-spin');
         }
 
-        // Auto-refresh daily if data is older than 18 hours
+        // Auto-refresh if data is older than 4 hours
         if (data.last_updated && !data.is_syncing && !window._hasAutoRefreshed) {
           try {
             const lastDate = new Date(data.last_updated.replace(' ', 'T'));
             const hoursAgo = (Date.now() - lastDate.getTime()) / (1000 * 60 * 60);
-            if (hoursAgo > 18 || isNaN(hoursAgo)) {
+            if (hoursAgo > 4 || isNaN(hoursAgo)) {
               window._hasAutoRefreshed = true;
-              console.log("Data is older than 18 hours, automatically refreshing live IPO data...");
               triggerRefresh();
             }
           } catch (_) {}
@@ -273,15 +272,21 @@
       btn.setAttribute('aria-busy', 'true');
       icon.classList.add('fa-spin');
       try {
-        await fetch('/api/refresh', { method: 'POST' });
-        setTimeout(() => {
-          checkStatus();
-          loadIPOs();
-          btn.disabled = false;
-          btn.removeAttribute('aria-busy');
-        }, 1500);
+        const res = await fetch('/api/refresh', { method: 'POST' });
+        const payload = await res.json().catch(() => ({}));
+        if (payload.status === 'started' || payload.status === 'in_progress') {
+          for (let i = 0; i < 15; i++) {
+            await new Promise(r => setTimeout(r, 2000));
+            const stRes = await fetch('/api/status');
+            const stData = await stRes.json().catch(() => ({}));
+            if (!stData.is_syncing) break;
+          }
+        }
+        await checkStatus();
+        await loadIPOs();
       } catch (e) {
         console.error("Refresh failed:", e);
+      } finally {
         icon.classList.remove('fa-spin');
         btn.disabled = false;
         btn.removeAttribute('aria-busy');

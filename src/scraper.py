@@ -91,7 +91,8 @@ class IPOScraper:
                 for x in resp.json():
                     sym = str(x.get("symbol", "")).strip().upper()
                     series = str(x.get("series", "")).strip().upper()
-                    if sym and series == "EQUITY":
+                    segment = str(x.get("segment", "")).strip().upper()
+                    if sym and (series in ("EQUITY", "EQ") or segment == "EQUITY") and series != "SME" and segment != "SME":
                         x["_source_status"] = "O"
                         by_symbol[sym] = x
         except Exception as e:
@@ -104,13 +105,14 @@ class IPOScraper:
                 for x in resp.json():
                     sym = str(x.get("symbol", "")).strip().upper()
                     series = str(x.get("series", "")).strip().upper()
-                    if sym and series == "EQUITY" and sym not in by_symbol:
+                    segment = str(x.get("segment", "")).strip().upper()
+                    if sym and (series in ("EQUITY", "EQ") or segment == "EQUITY") and series != "SME" and segment != "SME" and sym not in by_symbol:
                         x["_source_status"] = "U"
                         by_symbol[sym] = x
         except Exception as e:
             print(f"Error fetching NSE upcoming IPOs: {e}")
 
-        # 3. Recent Past / Closed Mainboard IPOs (top 12)
+        # 3. Recent Past / Closed Mainboard IPOs (top 6)
         try:
             resp = self.session.get(NSE_PAST_ISSUES_URL, timeout=15)
             if resp.status_code == 200:
@@ -118,11 +120,11 @@ class IPOScraper:
                 for x in resp.json():
                     sym = str(x.get("symbol", "")).strip().upper()
                     sec_type = str(x.get("securityType", "")).strip().upper()
-                    if sym and sec_type == "EQUITY" and sym not in by_symbol:
+                    if sym and sec_type in ("EQUITY", "EQ") and sym not in by_symbol:
                         x["_source_status"] = "C"
                         by_symbol[sym] = x
                         count += 1
-                        if count >= 12:
+                        if count >= 6:
                             break
         except Exception as e:
             print(f"Error fetching NSE past IPOs: {e}")
@@ -248,8 +250,34 @@ class IPOScraper:
         # Fetch official NSE detail (subscription breakdown, lot size, fresh/OFS, RHP)
         nse_detail = self._fetch_nse_detail(symbol)
 
-        # Enrich with DRHP financials from Chittorgarh
-        financials, kpis, pe_val, eps_val, chit_fresh_cr, chit_ofs_cr = self._scrape_chittorgarh_details(raw_name, slug)
+        # Prefer consolidated NSE+BSE subscription if present on current-issue feed
+        total_sub = nse_detail["total_sub"]
+        for k in ("noOfTotalMeantcons", "noOfTime"):
+            val_str = str(raw.get(k, "") or "").strip()
+            if val_str:
+                try:
+                    parsed = round(float(val_str), 2)
+                    if parsed > 0:
+                        total_sub = parsed
+                        break
+                except ValueError:
+                    pass
+
+        # Reuse cached Chittorgarh DRHP financials for closed/listed IPOs if already stored
+        existing = self.storage.get_ipo_by_id(ipo_id)
+        if status in (StatusType.CLOSED, StatusType.LISTED) and existing and existing.financials:
+            financials = existing.financials
+            kpis = {
+                "roe": existing.fundamentals.roe,
+                "roce": existing.fundamentals.roce,
+                "debt_to_equity": existing.fundamentals.debt_to_equity,
+            }
+            pe_val = existing.fundamentals.pe
+            eps_val = existing.fundamentals.eps
+            chit_fresh_cr = existing.fresh_issue_cr
+            chit_ofs_cr = existing.ofs_cr
+        else:
+            financials, kpis, pe_val, eps_val, chit_fresh_cr, chit_ofs_cr = self._scrape_chittorgarh_details(raw_name, slug)
 
         fresh_cr = nse_detail["fresh_cr"] if nse_detail["fresh_cr"] is not None else chit_fresh_cr
         ofs_cr = nse_detail["ofs_cr"] if nse_detail["ofs_cr"] is not None else chit_ofs_cr
@@ -281,7 +309,7 @@ class IPOScraper:
 
         # Evaluate Official NSE Subscription Demand
         hype = DecisionEngine.evaluate_hype(
-            subscription=nse_detail["total_sub"],
+            subscription=total_sub,
             price=price_val,
             qib_sub=nse_detail["qib_sub"],
             nii_sub=nse_detail["nii_sub"],

@@ -1,8 +1,41 @@
 import sqlite3
 import json
+import datetime
 from typing import List, Optional, Dict, Any
 from src.config import DB_PATH
 from src.models import IPODetail, StatusType, BookWisdomAnalysis
+
+
+def _ist_today_str() -> str:
+    """Returns current date in IST (UTC+05:30) as YYYY-MM-DD."""
+    ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    return datetime.datetime.now(ist).strftime("%Y-%m-%d")
+
+
+def _normalize_company_name(name: str) -> str:
+    s = (name or "").lower().strip()
+    for suffix in (" limited", " ltd.", " ltd"):
+        if s.endswith(suffix):
+            s = s[: -len(suffix)].strip()
+    return s
+
+
+def _effective_status(stored_status: str, open_date: Optional[str], close_date: Optional[str]) -> StatusType:
+    """Derives live OPEN/UPCOMING/CLOSED status from dates in IST when available."""
+    st = (stored_status or "UPCOMING").upper()
+    if st == "LISTED":
+        return StatusType.LISTED
+    today = _ist_today_str()
+    o_dt = open_date[:10] if open_date and len(open_date) >= 10 and open_date != "TBD" else None
+    c_dt = close_date[:10] if close_date and len(close_date) >= 10 and close_date != "TBD" else None
+    if o_dt and c_dt:
+        if o_dt <= today <= c_dt:
+            return StatusType.OPEN
+        elif today > c_dt:
+            return StatusType.CLOSED
+        elif today < o_dt:
+            return StatusType.UPCOMING
+    return StatusType(st) if st in ("OPEN", "UPCOMING", "CLOSED", "LISTED") else StatusType.UPCOMING
 
 class Storage:
     def __init__(self, db_path=DB_PATH, auto_seed: bool = True):
@@ -130,6 +163,13 @@ class Storage:
     def save_ipo(self, ipo: IPODetail):
         with self._get_connection() as conn:
             cursor = conn.cursor()
+            norm_new = _normalize_company_name(ipo.name)
+            if norm_new:
+                existing_rows = cursor.execute("SELECT id, name FROM ipos WHERE id != ?", (ipo.id,)).fetchall()
+                for row in existing_rows:
+                    if _normalize_company_name(row["name"]) == norm_new:
+                        cursor.execute("DELETE FROM ipos WHERE id = ?", (row["id"],))
+
             cursor.execute("""
                 INSERT INTO ipos (
                     id, name, slug, category, status, price, price_band,
@@ -197,17 +237,16 @@ class Storage:
                     if cursor.fetchone()[0] == 0:
                         self._seed_default_data(conn)
 
-                if status_filter:
-                    query = "SELECT * FROM ipos WHERE status = ? AND category = 'IPO' ORDER BY id DESC"
-                    cursor.execute(query, (status_filter.upper(),))
-                else:
-                    query = "SELECT * FROM ipos WHERE category = 'IPO' ORDER BY id DESC"
-                    cursor.execute(query)
+                query = "SELECT * FROM ipos WHERE category = 'IPO' ORDER BY id DESC"
+                cursor.execute(query)
                 
                 rows = cursor.fetchall()
                 results = []
                 for r in rows:
-                    results.append(self._row_to_model(r))
+                    model = self._row_to_model(r)
+                    if status_filter and model.status.value != status_filter.upper():
+                        continue
+                    results.append(model)
                 
                 if any(x.priority_rank is None for x in results):
                     from src.decision_engine import DecisionEngine
@@ -222,9 +261,13 @@ class Storage:
         if self.auto_seed:
             try:
                 from src.seed_data import SEED_IPOS
-                fallback = [IPODetail(**x) for x in SEED_IPOS]
-                if status_filter:
-                    fallback = [x for x in fallback if x.status.value == status_filter.upper()]
+                fallback = []
+                for x in SEED_IPOS:
+                    m = IPODetail(**x)
+                    m.status = _effective_status(m.status.value, m.open_date, m.close_date)
+                    if status_filter and m.status.value != status_filter.upper():
+                        continue
+                    fallback.append(m)
                 from src.decision_engine import DecisionEngine
                 return DecisionEngine.rank_ipos(fallback)
             except Exception:
@@ -345,7 +388,7 @@ class Storage:
             name=row["name"],
             slug=row["slug"],
             category=row["category"],
-            status=StatusType(row["status"]),
+            status=_effective_status(row["status"], row["open_date"], row["close_date"]),
             priority_rank=decision_data.get("priority_rank"),
             allotment_chance=allotment_chance,
             top_3_reasons=reasons,
