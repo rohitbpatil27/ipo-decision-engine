@@ -157,7 +157,7 @@ class IPOScraper:
             band = f"₹{nums[-1]}"
         return upper, band
 
-    def _fetch_nse_detail(self, symbol: str) -> Dict[str, Any]:
+    def _fetch_nse_detail(self, symbol: str, price_val: Optional[float] = None) -> Dict[str, Any]:
         result: Dict[str, Any] = {
             "total_sub": None,
             "qib_sub": None,
@@ -207,12 +207,29 @@ class IPOScraper:
                 elif title == "Red Herring Prospectus" and val.startswith("http"):
                     result["rhp_url"] = val
                 elif title == "Issue Size":
-                    m_fresh = re.search(r'Fresh issue[^0-9]*([0-9.,]+)\s*million', val, re.IGNORECASE)
-                    m_ofs = re.search(r'Offer for sale[^0-9]*([0-9.,]+)\s*million', val, re.IGNORECASE)
-                    if m_fresh:
-                        result["fresh_cr"] = round(float(m_fresh.group(1).replace(",", "")) / 10.0, 2)
-                    if m_ofs:
-                        result["ofs_cr"] = round(float(m_ofs.group(1).replace(",", "")) / 10.0, 2)
+                    m_fresh_rs = re.search(r'Fresh\s+issue[^0-9]*Rs\.?\s*([0-9.,]+)\s*million', val, re.IGNORECASE)
+                    m_fresh_sh = re.search(r'Fresh\s+issue[^0-9]*([0-9.,]+)\s*Equity\s*Shares', val, re.IGNORECASE)
+                    m_ofs_rs = re.search(r'Offer\s+(?:for|of)\s+sale[^0-9]*Rs\.?\s*([0-9.,]+)\s*million', val, re.IGNORECASE)
+                    m_ofs_sh = re.search(r'Offer\s+(?:for|of)\s+sale[^0-9]*([0-9.,]+)\s*Equity\s*Shares', val, re.IGNORECASE)
+
+                    if m_fresh_rs:
+                        result["fresh_cr"] = round(float(m_fresh_rs.group(1).replace(",", "")) / 10.0, 2)
+                    elif m_fresh_sh and price_val:
+                        shares = float(m_fresh_sh.group(1).replace(",", ""))
+                        result["fresh_cr"] = round((shares * price_val) / 10_000_000.0, 2)
+
+                    if m_ofs_rs:
+                        result["ofs_cr"] = round(float(m_ofs_rs.group(1).replace(",", "")) / 10.0, 2)
+                    elif m_ofs_sh and price_val:
+                        shares = float(m_ofs_sh.group(1).replace(",", ""))
+                        result["ofs_cr"] = round((shares * price_val) / 10_000_000.0, 2)
+
+                    # If only one component is mentioned in the offering text, the other is 0
+                    if result["ofs_cr"] is not None and result["fresh_cr"] is None and not re.search(r'Fresh\s+issue', val, re.IGNORECASE):
+                        result["fresh_cr"] = 0.0
+                    if result["fresh_cr"] is not None and result["ofs_cr"] is None and not re.search(r'Offer\s+(?:for|of)\s+sale', val, re.IGNORECASE):
+                        result["ofs_cr"] = 0.0
+
                     if result["fresh_cr"] is not None or result["ofs_cr"] is not None:
                         tot_cr = (result["fresh_cr"] or 0.0) + (result["ofs_cr"] or 0.0)
                         if tot_cr > 0:
@@ -248,7 +265,7 @@ class IPOScraper:
             status = StatusType.LISTED
 
         # Fetch official NSE detail (subscription breakdown, lot size, fresh/OFS, RHP)
-        nse_detail = self._fetch_nse_detail(symbol)
+        nse_detail = self._fetch_nse_detail(symbol, price_val)
 
         # Prefer consolidated NSE+BSE subscription if present on current-issue feed
         total_sub = nse_detail["total_sub"]

@@ -239,15 +239,15 @@
       const fresh = ipo.fresh_issue_cr;
       const ofs = ipo.ofs_cr;
       if (fresh != null && ofs != null) {
-        if (fresh === 0 && ofs > 0) return `100% OFS (₹${ofs.toFixed(0)} Cr)`;
-        if (ofs === 0 && fresh > 0) return `100% Fresh (₹${fresh.toFixed(0)} Cr)`;
+        if (fresh === 0 && ofs > 0) return `Fresh ₹0 Cr · OFS ₹${ofs.toFixed(0)} Cr (100% OFS)`;
+        if (ofs === 0 && fresh > 0) return `Fresh ₹${fresh.toFixed(0)} Cr · OFS ₹0 Cr (100% Fresh)`;
         const tot = fresh + ofs;
         const ofsPct = tot > 0 ? Math.round((ofs / tot) * 100) : 0;
-        return `Fresh ₹${fresh.toFixed(0)} Cr · OFS ₹${ofs.toFixed(0)} Cr (${ofsPct}%)`;
+        return `Fresh ₹${fresh.toFixed(0)} Cr · OFS ₹${ofs.toFixed(0)} Cr (${ofsPct}% OFS)`;
       }
       if (ofs != null && ofs > 0) return `OFS ₹${ofs.toFixed(0)} Cr`;
       if (fresh != null && fresh > 0) return `Fresh ₹${fresh.toFixed(0)} Cr`;
-      return ipo.issue_size_cr && ipo.issue_size_cr !== 'TBD' ? `Size ${ipo.issue_size_cr}` : 'DRHP Pending';
+      return ipo.issue_size_cr && ipo.issue_size_cr !== 'TBD' ? `Total ${ipo.issue_size_cr}` : 'Split N/A';
     }
 
     function formatProspects(ipo) {
