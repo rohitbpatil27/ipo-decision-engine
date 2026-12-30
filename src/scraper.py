@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 from typing import List, Optional, Tuple, Dict, Any
 
 from src.config import (
+    IS_VERCEL,
     NSE_HOME_URL,
     NSE_CURRENT_ISSUES_URL,
     NSE_UPCOMING_ISSUES_URL,
@@ -20,7 +21,7 @@ from src.models import (
     FinancialYearItem
 )
 from src.decision_engine import DecisionEngine
-from src.storage import Storage
+from src.storage import Storage, _normalize_company_name
 
 class IPOScraper:
     def __init__(self, storage: Optional[Storage] = None):
@@ -47,26 +48,28 @@ class IPOScraper:
     def run_sync(self) -> List[IPODetail]:
         """
         Executes a complete online update cycle:
-        1. Preloads Chittorgarh DRHP map
-        2. Fetches live, upcoming, and recent past Mainboard IPOs from NSE India
-        3. Filters strictly for Mainboard Equity IPOs (excludes SMEs)
-        4. Enriches each IPO with official NSE bidDetails & DRHP fundamentals
-        5. Calculates decision verdict
-        6. Persists in DB and returns records
+        1. Fetches live & upcoming (and recent past in non-serverless mode) Mainboard IPOs from NSE India
+        2. Filters strictly for Mainboard Equity IPOs (excludes SMEs)
+        3. Enriches each IPO with official NSE bidDetails & DRHP fundamentals (reusing cached financials when available)
+        4. Calculates analytical metrics
+        5. Persists in DB and returns records
         """
-        self._load_chittorgarh_map()
+        self._chittorgarh_loaded = False
         raw_ipos = self._fetch_live_ipos()
+        existing_by_name = {
+            _normalize_company_name(x.name): x for x in self.storage.get_all_ipos()
+        }
         processed: List[IPODetail] = []
 
         for item in raw_ipos:
             try:
-                detail = self._process_single_ipo(item)
+                detail = self._process_single_ipo(item, existing_by_name=existing_by_name)
                 if detail:
                     processed.append(detail)
             except Exception as e:
                 print(f"Error processing IPO {item.get('companyName') or item.get('company')}: {e}")
 
-        # Rank all IPOs in explicit 1-2-3-4-5 priority order
+        # Rank all IPOs in explicit order
         ranked = DecisionEngine.rank_ipos(processed)
         for ipo in ranked:
             self.storage.save_ipo(ipo)
@@ -76,7 +79,7 @@ class IPOScraper:
     def _init_nse_session(self):
         """Initializes NSE session cookies required by NSE API endpoints."""
         try:
-            self.session.get(NSE_HOME_URL, timeout=12)
+            self.session.get(NSE_HOME_URL, timeout=6)
         except Exception as e:
             print(f"Warning: NSE session init failed: {e}")
 
@@ -86,7 +89,7 @@ class IPOScraper:
 
         # 1. Currently Open Mainboard IPOs
         try:
-            resp = self.session.get(NSE_CURRENT_ISSUES_URL, timeout=15)
+            resp = self.session.get(NSE_CURRENT_ISSUES_URL, timeout=6)
             if resp.status_code == 200:
                 for x in resp.json():
                     sym = str(x.get("symbol", "")).strip().upper()
@@ -100,7 +103,7 @@ class IPOScraper:
 
         # 2. Upcoming Mainboard IPOs
         try:
-            resp = self.session.get(NSE_UPCOMING_ISSUES_URL, timeout=15)
+            resp = self.session.get(NSE_UPCOMING_ISSUES_URL, timeout=6)
             if resp.status_code == 200:
                 for x in resp.json():
                     sym = str(x.get("symbol", "")).strip().upper()
@@ -112,22 +115,23 @@ class IPOScraper:
         except Exception as e:
             print(f"Error fetching NSE upcoming IPOs: {e}")
 
-        # 3. Recent Past / Closed Mainboard IPOs (top 6)
-        try:
-            resp = self.session.get(NSE_PAST_ISSUES_URL, timeout=15)
-            if resp.status_code == 200:
-                count = 0
-                for x in resp.json():
-                    sym = str(x.get("symbol", "")).strip().upper()
-                    sec_type = str(x.get("securityType", "")).strip().upper()
-                    if sym and sec_type in ("EQUITY", "EQ") and sym not in by_symbol:
-                        x["_source_status"] = "C"
-                        by_symbol[sym] = x
-                        count += 1
-                        if count >= 6:
-                            break
-        except Exception as e:
-            print(f"Error fetching NSE past IPOs: {e}")
+        # 3. Recent Past / Closed Mainboard IPOs (skip on Vercel serverless to stay under timeout)
+        if not IS_VERCEL:
+            try:
+                resp = self.session.get(NSE_PAST_ISSUES_URL, timeout=10)
+                if resp.status_code == 200:
+                    count = 0
+                    for x in resp.json():
+                        sym = str(x.get("symbol", "")).strip().upper()
+                        sec_type = str(x.get("securityType", "")).strip().upper()
+                        if sym and sec_type in ("EQUITY", "EQ") and sym not in by_symbol:
+                            x["_source_status"] = "C"
+                            by_symbol[sym] = x
+                            count += 1
+                            if count >= 6:
+                                break
+            except Exception as e:
+                print(f"Error fetching NSE past IPOs: {e}")
 
         return list(by_symbol.values())
 
@@ -170,7 +174,7 @@ class IPOScraper:
             "rhp_url": None,
         }
         try:
-            resp = self.session.get(NSE_IPO_DETAIL_URL.format(symbol=symbol), timeout=12)
+            resp = self.session.get(NSE_IPO_DETAIL_URL.format(symbol=symbol), timeout=6)
             if resp.status_code != 200:
                 return result
             data = resp.json()
@@ -239,7 +243,7 @@ class IPOScraper:
             print(f"Error fetching NSE detail for {symbol}: {e}")
         return result
 
-    def _process_single_ipo(self, raw: Dict[str, Any]) -> Optional[IPODetail]:
+    def _process_single_ipo(self, raw: Dict[str, Any], existing_by_name: Optional[Dict[str, IPODetail]] = None) -> Optional[IPODetail]:
         symbol = str(raw.get("symbol", "")).strip().upper()
         if not symbol:
             return None
@@ -280,9 +284,12 @@ class IPOScraper:
                 except ValueError:
                     pass
 
-        # Reuse cached Chittorgarh DRHP financials for closed/listed IPOs if already stored
+        # Reuse cached Chittorgarh DRHP financials if already stored (avoids slow re-scraping on serverless)
         existing = self.storage.get_ipo_by_id(ipo_id)
-        if status in (StatusType.CLOSED, StatusType.LISTED) and existing and existing.financials:
+        if not existing and existing_by_name:
+            existing = existing_by_name.get(_normalize_company_name(raw_name))
+
+        if existing and existing.financials:
             financials = existing.financials
             kpis = {
                 "roe": existing.fundamentals.roe,
@@ -294,6 +301,9 @@ class IPOScraper:
             chit_fresh_cr = existing.fresh_issue_cr
             chit_ofs_cr = existing.ofs_cr
         else:
+            if not getattr(self, "_chittorgarh_loaded", False):
+                self._load_chittorgarh_map()
+                self._chittorgarh_loaded = True
             financials, kpis, pe_val, eps_val, chit_fresh_cr, chit_ofs_cr = self._scrape_chittorgarh_details(raw_name, slug)
 
         fresh_cr = nse_detail["fresh_cr"] if nse_detail["fresh_cr"] is not None else chit_fresh_cr
